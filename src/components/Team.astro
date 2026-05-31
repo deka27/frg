@@ -1,0 +1,83 @@
+---
+import { getCollection } from 'astro:content';
+import Section from './Section.astro';
+import TeamCard from './TeamCard.astro';
+
+const members = await getCollection('team');
+
+const groupOrder = ['pi', 'postdoc', 'phd', 'masters', 'undergrad', 'staff', 'alumni'];
+const groupLabels: Record<string, string> = {
+	pi: 'Principal Investigator',
+	postdoc: 'Postdoctoral Researchers',
+	phd: 'PhD Students',
+	masters: "Master's Students",
+	undergrad: 'Undergraduate Researchers',
+	staff: 'Staff',
+	alumni: 'Alumni',
+};
+
+const grouped = groupOrder
+	.map((key) => ({
+		key,
+		label: groupLabels[key],
+		people: members
+			.filter((m) => m.data.group === key)
+			.sort((a, b) => a.data.order - b.data.order),
+	}))
+	.filter((group) => group.people.length > 0);
+---
+
+<Section id="team" title="The team" intro="The people behind the research." alt>
+	{
+		grouped.map((group) => (
+			<div class="team-group">
+				<h3 class="group-label">{group.label}</h3>
+				{group.key === 'pi' ? (
+					<div class="pi-feature">
+						{group.people.map((member) => (
+							<TeamCard member={member} featured />
+						))}
+					</div>
+				) : (
+					<div class="team-grid">
+						{group.people.map((member) => (
+							<TeamCard member={member} />
+						))}
+					</div>
+				)}
+			</div>
+		))
+	}
+</Section>
+
+<style>
+	.team-group {
+		margin-bottom: var(--space-lg);
+	}
+	.team-group:last-child {
+		margin-bottom: 0;
+	}
+	.group-label {
+		font-family: var(--font-mono);
+		font-weight: 500;
+		font-size: var(--text-xs);
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		color: rgb(var(--text-muted));
+		margin: 0 0 1.25rem;
+	}
+	.pi-feature {
+		max-width: 640px;
+	}
+	.team-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+		gap: var(--space-lg) var(--space-md);
+	}
+	/* Match the centered card content on phones. */
+	@media (max-width: 540px) {
+		.group-label {
+			text-align: center;
+		}
+	}
+</style>

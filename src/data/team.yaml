@@ -1,0 +1,57 @@
+# Team — add a person by appending an entry; remove them by deleting it.
+# `group` controls the section they appear under; `order` sorts within a group.
+# group: pi | postdoc | phd | masters | undergrad | staff | alumni
+#
+# To add a photo, drop the file in public/team/ and set e.g. `photo: /team/jane.jpg`.
+# With no photo, the card shows a clean initials avatar (so nothing looks broken).
+# `links` may include any of: website, scholar, orcid, github, linkedin.
+
+- id: silvina-laura-ferradal
+  name: "Silvina Laura Ferradal"
+  role: "Principal Investigator"
+  group: pi
+  order: 0
+  bio: "Leads the group's research on early brain development using optical and magnetic resonance neuroimaging."
+  email: "silferra@iu.edu"
+  # photo: /team/silvina.jpg
+  links:
+    scholar: "https://scholar.google.com/"
+    orcid: "https://orcid.org/"
+
+# - id: alex-rivera
+#   name: "Dr. Alex Rivera"
+#   role: "Postdoctoral Researcher"
+#   group: postdoc
+#   order: 0
+#   bio: "Develops diffuse optical tomography methods for imaging the awake infant brain."
+#   # photo: /team/alex.jpg
+#   links:
+#     github: "https://github.com/"
+
+- id: arash-asadian
+  name: "Arash Asadian"
+  role: "PhD Student"
+  group: phd
+  order: 0
+  bio: "Studies the emergence of large-scale functional networks in preterm infants."
+  email: "aasadian@iu.edu"
+  links:
+    scholar: "https://scholar.google.com/"
+    orcid: "https://orcid.org/"
+
+- id: amit-thachanparambath-subhash
+  name: "Amit Thachanparambath Subhash"
+  role: "PhD Student"
+  group: phd
+  order: 1
+  bio: "Works on multimodal registration of fetal and neonatal MRI."
+  email: "amitts@iu.edu"
+  links:
+    scholar: "https://scholar.google.com/"
+    orcid: "https://orcid.org/"
+
+# - id: taylor-kim
+#   name: "Dr. Taylor Kim"
+#   role: "Former PhD Student — now at Example University"
+#   group: alumni
+#   order: 0

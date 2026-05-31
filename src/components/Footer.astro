@@ -1,0 +1,358 @@
+---
+import { SITE } from '../consts';
+import { Image } from 'astro:assets';
+import luddy from '../assets/luddy.webp';
+import logo from '../assets/logo_frg_white.png';
+
+const year = new Date().getFullYear();
+
+const socialLabels: Record<string, string> = {
+	scholar: 'Google Scholar',
+	github: 'GitHub',
+	linkedin: 'LinkedIn',
+	bluesky: 'Bluesky',
+	twitter: 'X / Twitter',
+};
+const socials = Object.entries(SITE.social)
+	.filter(([, url]) => url)
+	.map(([key, url]) => ({ label: socialLabels[key] ?? key, url }));
+---
+
+<footer class="site-footer">
+	<Image
+		class="footer-bg"
+		src={luddy}
+		alt="The Luddy School of Informatics, Computing and Engineering at Indiana University"
+		widths={[768, 1280, 1920]}
+		sizes="100vw"
+		loading="lazy"
+	/>
+	<div class="footer-overlay" aria-hidden="true"></div>
+
+	<canvas class="footer-wave" aria-hidden="true"></canvas>
+
+	<div class="container footer-inner">
+		<div class="footer-brand">
+			<a class="footer-wordmark" href="/#home">
+				<img class="brand-logo" src={logo.src} width={logo.width} height={logo.height} alt="" />
+				<span>{SITE.name}</span>
+			</a>
+			<p class="footer-tagline">{SITE.tagline}</p>
+			<p class="footer-place">
+				Luddy School of Informatics, Computing &amp; Engineering<br />
+				{SITE.location}
+			</p>
+		</div>
+
+		<nav class="footer-col" aria-label="Explore">
+			<h2 class="footer-heading">Explore</h2>
+			<a href="/#about">About</a>
+			<a href="/#team">Team</a>
+			<a href="/#projects">Projects</a>
+			<a href="/publications">Publications</a>
+			<a href="/news">News</a>
+		</nav>
+
+		<div class="footer-col">
+			<h2 class="footer-heading">Connect</h2>
+			<a class="footer-email" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+			{
+				socials.map((s) => (
+					<a href={s.url} target="_blank" rel="noopener">
+						{s.label}
+					</a>
+				))
+			}
+			<a class="footer-rss" href="/rss.xml">RSS feed</a>
+		</div>
+	</div>
+
+	<div class="footer-bottom">
+		<div class="container footer-bottom__inner">
+			<p>© {year} {SITE.name}</p>
+			<p>{SITE.institution}</p>
+		</div>
+	</div>
+</footer>
+
+<style>
+	.site-footer {
+		position: relative;
+		isolation: isolate;
+		background: var(--crimson-footer);
+		color: rgba(255, 240, 238, 0.78);
+	}
+	/* Building photo backdrop + crimson wash for brand + legibility */
+	.footer-bg {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: center 32%;
+		z-index: 0;
+	}
+	.footer-overlay {
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		background:
+			linear-gradient(to top, rgba(18, 2, 3, 0.97) 30%, rgba(26, 3, 5, 0.82) 70%, rgba(34, 5, 7, 0.66) 100%),
+			linear-gradient(125deg, rgba(120, 0, 0, 0.5), rgba(40, 4, 8, 0.15) 70%);
+	}
+
+	/* Analog "signal" centred on the contact↔footer seam. It's drawn in two passes (a
+	   solid dark-crimson underlay + an additive bright-coral glow) so the one trace reads
+	   on both a light section above (sub-pages) and the dark footer below. */
+	.footer-wave {
+		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+		width: 100%;
+		height: 72px;
+		transform: translateY(-50%); /* centre the wave on the seam */
+		z-index: 3;
+		display: block;
+		pointer-events: none;
+	}
+	@media (min-width: 1000px) {
+		.footer-wave {
+			height: 96px;
+		}
+	}
+	@media (max-width: 600px) {
+		.footer-wave {
+			height: 48px;
+		}
+	}
+
+	.footer-inner {
+		position: relative;
+		z-index: 2;
+		display: grid;
+		grid-template-columns: 1.7fr 1fr 1fr;
+		gap: var(--space-lg);
+		padding-block: clamp(3rem, 6vw, 5.5rem);
+	}
+	.footer-wordmark {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.65rem;
+		text-decoration: none;
+		font-family: var(--font-display);
+		font-weight: 700;
+		font-size: 1.25rem;
+		letter-spacing: -0.02em;
+		color: #fff;
+	}
+	.brand-logo {
+		height: 30px;
+		width: auto;
+		display: block;
+	}
+	.footer-tagline {
+		margin: 1.1rem 0 1rem;
+		max-width: 30ch;
+		color: #fff;
+		font-size: 1.1rem;
+		line-height: 1.4;
+	}
+	.footer-place {
+		margin: 0;
+		font-family: var(--font-mono);
+		font-size: var(--text-sm);
+		line-height: 1.7;
+		color: rgba(255, 240, 238, 0.62);
+	}
+
+	.footer-col {
+		position: relative;
+		z-index: 2;
+		display: flex;
+		flex-direction: column;
+		gap: 0.7rem;
+	}
+	.footer-heading {
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		font-weight: 500;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: rgba(255, 240, 238, 0.5);
+		margin: 0 0 0.3rem;
+	}
+	.site-footer a {
+		color: rgba(255, 240, 238, 0.78);
+		text-decoration: none;
+		font-size: 0.98rem;
+		width: fit-content;
+		transition: color 0.18s var(--ease-out);
+	}
+	.site-footer a:hover {
+		color: #fff;
+	}
+	.footer-email {
+		color: #fff !important;
+		font-weight: 600;
+	}
+
+	.footer-bottom {
+		position: relative;
+		z-index: 2;
+		border-top: 1px solid rgba(255, 255, 255, 0.12);
+		padding-block: 1.25rem;
+	}
+	.footer-bottom__inner {
+		display: flex;
+		justify-content: space-between;
+		gap: 1rem;
+		flex-wrap: wrap;
+	}
+	.footer-bottom p {
+		margin: 0;
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		color: rgba(255, 240, 238, 0.55);
+	}
+
+	@media (max-width: 760px) {
+		.footer-inner {
+			grid-template-columns: 1fr 1fr;
+			gap: var(--space-md);
+		}
+		.footer-brand {
+			grid-column: 1 / -1;
+		}
+	}
+</style>
+
+<script>
+	// Heart-rate-monitor sweep: a bright head enters at the left edge, draws a varying
+	// (non-periodic) signal as it crosses, trailing a fading glow, then exits + vanishes at
+	// the right. Each pass regenerates a fresh waveform. Static under reduced motion.
+	const cv = document.querySelector<HTMLCanvasElement>('.footer-wave');
+	if (cv) {
+		const ctx = cv.getContext('2d')!;
+		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		let w = 0, h = 0, mid = 0, raf = 0, running = false;
+		const SPEED = 1.5, TRAIL = 340, PAUSE = 60;
+
+		function size() {
+			const r = cv!.getBoundingClientRect();
+			w = r.width; h = r.height; mid = h / 2;
+			const dpr = Math.min(window.devicePixelRatio || 1, 2);
+			cv!.width = Math.round(w * dpr);
+			cv!.height = Math.round(h * dpr);
+			ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+		}
+
+		type Comp = { a: number; f: number; p: number };
+		type Wave = { comps: Comp[]; envF: number; envP: number };
+		// Beta rhythm (the ~13–30 Hz EEG band): a cluster of fast, tightly-spaced sine
+		// components. Their slightly different frequencies beat against one another, giving
+		// the busy, low-amplitude trace that waxes and wanes — the hallmark of beta activity.
+		// Not one clean sine (too smooth), not random jitter (too noisy).
+		function genWave(): Wave {
+			const amp = Math.min(mid - 4, mid * 0.62);
+			const fb = 0.085 + Math.random() * 0.045; // fast base → many cycles across the width
+			const comps: Comp[] = [];
+			const n = 6;
+			for (let i = 0; i < n; i++) {
+				const f = fb * (0.8 + i * 0.07 + Math.random() * 0.02); // clustered → beating
+				comps.push({ a: (amp * (0.7 + Math.random() * 0.3)) / n * 1.5, f, p: Math.random() * 6.283 });
+			}
+			return { comps, envF: 0.005 + Math.random() * 0.004, envP: Math.random() * 6.283 };
+		}
+		function yAt(x: number, wv: Wave): number {
+			let s = 0;
+			for (const c of wv.comps) s += c.a * Math.sin(x * c.f + c.p);
+			const env = 0.8 + 0.2 * Math.sin(x * wv.envF + wv.envP); // gentle overall wax/wane
+			return mid + s * env;
+		}
+		// Lay the wave path across [from, to].
+		function tracePath(from: number, to: number) {
+			ctx.beginPath();
+			let first = true;
+			for (let x = from; x <= to; x += 2) { const y = yAt(x, wave); first ? (ctx.moveTo(x, y), first = false) : ctx.lineTo(x, y); }
+		}
+		// A bright head with a fading trail behind it (not persistent). Two passes so the one
+		// trace reads on any background: a dark-crimson underlay (source-over → visible on the
+		// white sub-page sections) under an additive bright-coral glow (visible on the dark
+		// footer). Both fade from transparent at the tail to full at the head.
+		function drawTrace(head: number) {
+			const to = Math.min(w, head);
+			const from = Math.max(0, head - TRAIL);
+			if (to <= from) return;
+			ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+			ctx.globalCompositeOperation = 'source-over';
+			tracePath(from, to);
+			const gd = ctx.createLinearGradient(from, 0, to, 0);
+			gd.addColorStop(0, 'rgba(132, 8, 12, 0)');
+			gd.addColorStop(1, 'rgba(132, 8, 12, 0.62)');
+			ctx.strokeStyle = gd; ctx.lineWidth = 2.4; ctx.stroke();
+			ctx.save();
+			ctx.globalCompositeOperation = 'lighter';
+			tracePath(from, to);
+			const gg = ctx.createLinearGradient(from, 0, to, 0);
+			gg.addColorStop(0, 'rgba(255, 96, 86, 0)');
+			gg.addColorStop(0.7, 'rgba(255, 110, 96, 0.5)');
+			gg.addColorStop(1, 'rgba(255, 140, 122, 0.95)');
+			ctx.strokeStyle = gg; ctx.lineWidth = 1.6;
+			ctx.shadowColor = 'rgba(255, 90, 82, 0.9)'; ctx.shadowBlur = 7;
+			ctx.stroke();
+			ctx.restore();
+			// Leading-edge cursor: dark ring (light bg) + bright core (dark bg).
+			if (head >= 0 && head <= w) {
+				const hy = yAt(head, wave);
+				ctx.globalCompositeOperation = 'source-over';
+				ctx.fillStyle = 'rgba(132, 8, 12, 0.9)';
+				ctx.beginPath(); ctx.arc(head, hy, 3.4, 0, 6.283); ctx.fill();
+				ctx.save();
+				ctx.globalCompositeOperation = 'lighter';
+				ctx.shadowColor = 'rgba(255, 90, 82, 0.95)'; ctx.shadowBlur = 14;
+				ctx.fillStyle = 'rgba(255, 244, 238, 0.98)';
+				ctx.beginPath(); ctx.arc(head, hy, 2.4, 0, 6.283); ctx.fill();
+				ctx.restore();
+			}
+		}
+
+		let wave: Wave = { comps: [], envF: 0, envP: 0 }, hx = 0, paused = 0;
+		function frame() {
+			ctx.clearRect(0, 0, w, h);
+			if (paused > 0) {
+				if (--paused === 0) { wave = genWave(); hx = 0; }
+			} else {
+				hx += SPEED;
+				drawTrace(hx);
+				if (hx > w + TRAIL) paused = PAUSE; // trail has fully exited the right edge
+			}
+			raf = requestAnimationFrame(frame);
+		}
+		const start = () => { if (!running && !reduce) { running = true; raf = requestAnimationFrame(frame); } };
+		const stop = () => { running = false; cancelAnimationFrame(raf); };
+
+		// Reduced-motion / idle: a single static frame of the full beta trace (no sweep).
+		function drawStatic() {
+			ctx.clearRect(0, 0, w, h);
+			ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+			ctx.globalCompositeOperation = 'source-over';
+			tracePath(0, w);
+			ctx.strokeStyle = 'rgba(132, 8, 12, 0.6)'; ctx.lineWidth = 2.4; ctx.stroke();
+			ctx.save();
+			ctx.globalCompositeOperation = 'lighter';
+			tracePath(0, w);
+			ctx.strokeStyle = 'rgba(255, 120, 104, 0.6)'; ctx.lineWidth = 1.6;
+			ctx.shadowColor = 'rgba(255, 90, 82, 0.8)'; ctx.shadowBlur = 6;
+			ctx.stroke();
+			ctx.restore();
+		}
+
+		size();
+		wave = genWave();
+		hx = 0;
+		if (reduce) drawStatic();
+		new ResizeObserver(() => { size(); wave = genWave(); if (reduce) drawStatic(); }).observe(cv);
+		if (!reduce) new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? start() : stop())), { threshold: 0 }).observe(cv);
+	}
+</script>

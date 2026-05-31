@@ -1,0 +1,30 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+	title: string;
+	description: string;
+	image?: ImageMetadata;
+	/** Homepage starts with a transparent navbar over the hero. */
+	transparentNav?: boolean;
+}
+const { title, description, image, transparentNav = false } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={title} description={description} image={image} />
+	</head>
+	<body>
+		<a href="#main-content" class="skip-link">Skip to content</a>
+		<Navbar transparent={transparentNav} />
+		<div id="main-content" tabindex="-1">
+			<slot />
+		</div>
+		<Footer />
+	</body>
+</html>

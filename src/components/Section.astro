@@ -1,0 +1,33 @@
+---
+interface Props {
+	id: string;
+	title?: string;
+	intro?: string;
+	/** Optional mono tag rendered beside the heading (use sparingly, not on every section). */
+	kicker?: string;
+	/** Faintly warm alternate background. */
+	alt?: boolean;
+	/** Widen the inner container (used by the team roster). */
+	wide?: boolean;
+	class?: string;
+}
+const { id, title, intro, kicker, alt = false, wide = false, class: className } = Astro.props;
+---
+
+<section id={id} class:list={['section', { 'section--alt': alt }, className]}>
+	<div class:list={[wide ? 'container-wide' : 'container']}>
+		{
+			title && (
+				<header class="section-head">
+					<div class="section-head__index">
+						<span class="dot" aria-hidden="true" />
+						{kicker && <span class="mono-label">{kicker}</span>}
+					</div>
+					<h2 class="section-title">{title}</h2>
+					{intro && <p class="section-intro">{intro}</p>}
+				</header>
+			)
+		}
+		<slot />
+	</div>
+</section>

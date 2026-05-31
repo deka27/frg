@@ -1,0 +1,114 @@
+---
+import Section from './Section.astro';
+
+// Placeholder mission + focus areas — edit to match the lab.
+const focus = [
+	{
+		term: 'Diffuse optical tomography',
+		desc: 'High-density optical systems that image brain activity in awake infants, at the bedside.',
+	},
+	{
+		term: 'Magnetic resonance imaging',
+		desc: 'Structural and functional MRI of the fetal, neonatal, and infant brain.',
+	},
+	{
+		term: 'Early development',
+		desc: 'How brain networks emerge from the third trimester through the first years of life.',
+	},
+];
+---
+
+<Section
+	id="about"
+	title="About the lab"
+	intro="We study how the human brain builds itself during its earliest, most dynamic period."
+>
+	<div class="about">
+		<div class="about-lead">
+			<p class="lead">
+				The Ferradal Research Group investigates how the human brain develops from the third
+				trimester of pregnancy through infancy, when its architecture changes faster than at any
+				other time in life.
+			</p>
+			<p>
+				We design and apply advanced neuroimaging methods to map the emergence of brain structure
+				and function, and to understand how early experience shapes the developing brain. Our work
+				pairs new optical instrumentation with magnetic resonance imaging to reach a population that
+				conventional scanners struggle to study.
+			</p>
+		</div>
+
+		<dl class="focus">
+			{
+				focus.map((f) => (
+					<div class="focus-item">
+						<dt>{f.term}</dt>
+						<dd>{f.desc}</dd>
+					</div>
+				))
+			}
+		</dl>
+	</div>
+</Section>
+
+<style>
+	.about {
+		display: grid;
+		grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+		gap: var(--space-lg) clamp(2rem, 6vw, 5rem);
+		align-items: start;
+	}
+	.about-lead .lead {
+		font-family: var(--font-display);
+		font-weight: 500;
+		font-size: clamp(1.35rem, 1.1rem + 1.1vw, 1.85rem);
+		line-height: 1.3;
+		letter-spacing: -0.015em;
+		color: rgb(var(--ink));
+		margin: 0 0 1.2rem;
+		text-wrap: pretty;
+	}
+	.about-lead p:not(.lead) {
+		color: rgb(var(--text));
+		max-width: 60ch;
+		margin: 0;
+	}
+
+	.focus {
+		margin: 0;
+		display: flex;
+		flex-direction: column;
+	}
+	.focus-item {
+		padding: 1.1rem 0;
+		border-top: 1px solid rgb(var(--border));
+	}
+	.focus-item:first-child {
+		border-top: none;
+		padding-top: 0;
+	}
+	.focus-item:last-child {
+		padding-bottom: 0;
+	}
+	.focus dt {
+		font-family: var(--font-mono);
+		font-size: 0.85rem;
+		font-weight: 500;
+		letter-spacing: 0.01em;
+		color: var(--accent);
+		margin-bottom: 0.4rem;
+	}
+	.focus dd {
+		margin: 0;
+		color: rgb(var(--text-muted));
+		font-size: 0.98rem;
+		line-height: 1.5;
+	}
+
+	@media (max-width: 860px) {
+		.about {
+			grid-template-columns: 1fr;
+			gap: var(--space-md);
+		}
+	}
+</style>

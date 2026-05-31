@@ -1,0 +1,351 @@
+---
+import { SITE } from '../consts';
+import logo from '../assets/logo_frg.png';
+import logoWhite from '../assets/logo_frg_white.png';
+
+interface Props {
+	/** Homepage: start transparent over the hero, turn solid on scroll. */
+	transparent?: boolean;
+}
+const { transparent = false } = Astro.props;
+
+// One-page navigation. Links use the `/#section` form so they also work from
+// the dedicated /news and /publications pages (jump home, then scroll).
+const navLinks = [
+	{ label: 'About', section: 'about' },
+	{ label: 'Team', section: 'team' },
+	{ label: 'Projects', section: 'projects' },
+	{ label: 'Publications', section: 'publications' },
+	{ label: 'News', section: 'news' },
+];
+---
+
+<header
+	id="navbar"
+	class:list={['navbar', { transparent }]}
+	data-overlay={transparent ? 'true' : 'false'}
+>
+	<nav class="navbar-inner" aria-label="Primary">
+		<a class="brand" href="/#home" aria-label={`${SITE.name} — home`}>
+			<img
+				class="brand-logo brand-logo--color"
+				src={logo.src}
+				width={logo.width}
+				height={logo.height}
+				alt=""
+				aria-hidden="true"
+			/>
+			<img
+				class="brand-logo brand-logo--white"
+				src={logoWhite.src}
+				width={logoWhite.width}
+				height={logoWhite.height}
+				alt=""
+				aria-hidden="true"
+			/>
+			<span class="brand-name">{SITE.name}</span>
+		</a>
+
+		<button
+			id="nav-toggle"
+			class="nav-toggle"
+			aria-label="Toggle navigation menu"
+			aria-expanded="false"
+			aria-controls="nav-links"
+		>
+			<span class="nav-toggle-bar"></span>
+			<span class="nav-toggle-bar"></span>
+			<span class="nav-toggle-bar"></span>
+		</button>
+
+		<ul id="nav-links" class="nav-links">
+			{
+				navLinks.map((link) => (
+					<li>
+						<a href={`/#${link.section}`} data-section={link.section}>
+							{link.label}
+						</a>
+					</li>
+				))
+			}
+			<li class="nav-cta-item">
+				<a class="nav-cta" href="/#contact">
+					Contact
+				</a>
+			</li>
+		</ul>
+	</nav>
+</header>
+
+<style>
+	.navbar {
+		position: fixed;
+		inset: 0 0 auto 0;
+		z-index: var(--z-nav);
+		height: var(--nav-height);
+		background: rgba(255, 255, 255, 0.86);
+		backdrop-filter: saturate(1.4) blur(12px);
+		-webkit-backdrop-filter: saturate(1.4) blur(12px);
+		border-bottom: 1px solid rgb(var(--border));
+		transition:
+			background-color 0.3s var(--ease-out),
+			border-color 0.3s var(--ease-out),
+			color 0.3s var(--ease-out);
+	}
+	.navbar-inner {
+		height: 100%;
+		width: var(--container);
+		max-width: calc(100% - 2 * clamp(1.25rem, 5vw, 3rem));
+		margin-inline: auto;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+	}
+
+	/* Brand */
+	.brand {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.65rem;
+		text-decoration: none;
+		color: inherit;
+	}
+	.brand-logo {
+		height: 30px;
+		width: auto;
+		display: block;
+	}
+	/* Swap the logo with the navbar state: white over the crimson hero,
+	   full-colour on the solid scrolled bar. */
+	.brand-logo--white {
+		display: none;
+	}
+	.navbar.transparent .brand-logo--color {
+		display: none;
+	}
+	.navbar.transparent .brand-logo--white {
+		display: block;
+	}
+	.brand-name {
+		font-family: var(--font-display);
+		font-weight: 700;
+		font-size: 1.1rem;
+		letter-spacing: -0.02em;
+		color: rgb(var(--ink));
+		white-space: nowrap;
+	}
+
+	/* Links */
+	.nav-links {
+		display: flex;
+		align-items: center;
+		gap: 0.35rem;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.nav-links a {
+		display: inline-block;
+		padding: 0.45em 0.7em;
+		color: rgb(var(--text));
+		text-decoration: none;
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+		font-weight: 500;
+		border-radius: var(--radius-sm);
+		transition:
+			color 0.18s var(--ease-out),
+			background-color 0.18s var(--ease-out);
+	}
+	.nav-links a:hover {
+		color: var(--accent);
+		background: rgba(var(--crimson), 0.06);
+	}
+	.nav-links a.active {
+		color: var(--accent);
+	}
+	.nav-cta {
+		color: #fff !important;
+		background: var(--accent);
+	}
+	.nav-cta:hover {
+		background: var(--accent-dark) !important;
+		color: #fff !important;
+	}
+
+	/* Hamburger */
+	.nav-toggle {
+		display: none;
+		flex-direction: column;
+		justify-content: center;
+		gap: 5px;
+		width: 44px;
+		height: 44px;
+		padding: 0;
+		background: transparent;
+		border: 0;
+		cursor: pointer;
+		color: rgb(var(--ink));
+	}
+	.nav-toggle-bar {
+		display: block;
+		width: 24px;
+		height: 2px;
+		margin-inline: auto;
+		background: currentColor;
+		border-radius: 2px;
+		transition:
+			transform 0.25s var(--ease-out),
+			opacity 0.25s var(--ease-out);
+	}
+
+	/* Transparent (overlay) state — homepage hero, before scroll */
+	.navbar.transparent {
+		background: transparent;
+		backdrop-filter: none;
+		-webkit-backdrop-filter: none;
+		border-bottom-color: transparent;
+	}
+	.navbar.transparent .brand-name,
+	.navbar.transparent .nav-links a,
+	.navbar.transparent .nav-toggle {
+		color: #fff;
+	}
+	.navbar.transparent .nav-links a:hover {
+		color: #fff;
+		background: rgba(255, 255, 255, 0.14);
+	}
+	.navbar.transparent .nav-links a.active {
+		color: #fff;
+	}
+	.navbar.transparent .nav-cta {
+		background: #fff;
+		color: rgb(var(--crimson)) !important;
+	}
+	.navbar.transparent .nav-cta:hover {
+		background: #fff !important;
+		color: rgb(var(--crimson-dark)) !important;
+	}
+
+	@media (max-width: 820px) {
+		.nav-toggle {
+			display: flex;
+		}
+		.nav-links {
+			position: absolute;
+			top: var(--nav-height);
+			left: 0;
+			right: 0;
+			flex-direction: column;
+			align-items: stretch;
+			gap: 0;
+			background: var(--bg);
+			border-bottom: 1px solid rgb(var(--border));
+			box-shadow: var(--shadow-md);
+			padding: 0.5rem;
+			max-height: 0;
+			overflow: hidden;
+			visibility: hidden;
+			transition:
+				max-height 0.3s var(--ease-out),
+				visibility 0.3s var(--ease-out);
+		}
+		.nav-links.open {
+			max-height: 80vh;
+			visibility: visible;
+		}
+		/* The dropdown panel is always solid, even when the bar is transparent */
+		.navbar.transparent .nav-links a {
+			color: rgb(var(--text));
+		}
+		.nav-links a {
+			padding: 0.8em 0.9em;
+			font-size: 0.9rem;
+		}
+		.nav-links a:hover,
+		.navbar.transparent .nav-links a:hover {
+			color: var(--accent);
+			background: rgba(var(--crimson), 0.06);
+		}
+		.nav-links a.active,
+		.navbar.transparent .nav-links a.active {
+			color: var(--accent);
+		}
+		.nav-cta-item {
+			margin-top: 0.3rem;
+		}
+		.nav-cta,
+		.navbar.transparent .nav-cta {
+			text-align: center;
+			color: #fff !important;
+			background: var(--accent);
+		}
+	}
+</style>
+
+<script>
+	const navbar = document.getElementById('navbar');
+	const toggle = document.getElementById('nav-toggle');
+	const links = document.getElementById('nav-links');
+
+	if (navbar && toggle && links) {
+		const isOverlay = navbar.dataset.overlay === 'true';
+
+		// Transparent → solid as soon as the user scrolls off the hero top.
+		const updateScrolled = () => {
+			if (!isOverlay) return;
+			navbar.classList.toggle('transparent', window.scrollY <= 24);
+		};
+		if (isOverlay) {
+			updateScrolled();
+			window.addEventListener('scroll', updateScrolled, { passive: true });
+		}
+
+		// Mobile menu.
+		const closeMenu = () => {
+			links.classList.remove('open');
+			toggle.setAttribute('aria-expanded', 'false');
+		};
+		toggle.addEventListener('click', () => {
+			const open = links.classList.toggle('open');
+			toggle.setAttribute('aria-expanded', String(open));
+		});
+		links.querySelectorAll('a').forEach((a) => a.addEventListener('click', closeMenu));
+
+		// Close on Escape (returning focus to the toggle) or a click outside the bar.
+		document.addEventListener('keydown', (e) => {
+			if (e.key === 'Escape' && links.classList.contains('open')) {
+				closeMenu();
+				toggle.focus();
+			}
+		});
+		document.addEventListener('click', (e) => {
+			if (links.classList.contains('open') && !navbar.contains(e.target as Node)) closeMenu();
+		});
+
+		// Scroll-spy — highlight the section currently in view (homepage only).
+		const anchorLinks = Array.from(
+			links.querySelectorAll<HTMLAnchorElement>('a[data-section]'),
+		);
+		const sections = anchorLinks
+			.map((a) => document.getElementById(a.dataset.section ?? ''))
+			.filter((el): el is HTMLElement => el !== null);
+
+		if (sections.length) {
+			const observer = new IntersectionObserver(
+				(entries) => {
+					entries.forEach((entry) => {
+						if (entry.isIntersecting) {
+							anchorLinks.forEach((a) =>
+								a.classList.toggle('active', a.dataset.section === entry.target.id),
+							);
+						}
+					});
+				},
+				{ rootMargin: '-45% 0px -50% 0px', threshold: 0 },
+			);
+			sections.forEach((section) => observer.observe(section));
+		}
+	}
+</script>

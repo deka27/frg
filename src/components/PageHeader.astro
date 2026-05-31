@@ -1,0 +1,60 @@
+---
+import { SITE } from '../consts';
+
+interface Props {
+	title: string;
+	lead?: string;
+	/** Where the eyebrow link points (back to the relevant homepage section). */
+	backHref?: string;
+}
+const { title, lead, backHref = '/' } = Astro.props;
+---
+
+<header class="page-head">
+	<p class="page-eyebrow">
+		<span class="dot" aria-hidden="true"></span>
+		<a href={backHref}>{SITE.name}</a>
+	</p>
+	<h1 class="page-title">{title}</h1>
+	{lead && <p class="page-lead">{lead}</p>}
+</header>
+
+<style>
+	.page-head {
+		border-top: 1px solid rgb(var(--border-strong));
+		padding-top: var(--space-md);
+		margin-bottom: var(--space-lg);
+	}
+	.page-eyebrow {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.6rem;
+		font-family: var(--font-mono);
+		font-size: var(--text-sm);
+		margin: 0 0 0.8rem;
+	}
+	.page-eyebrow .dot {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: var(--accent);
+		box-shadow: 0 0 0 4px rgba(var(--crimson), 0.12);
+	}
+	.page-eyebrow a {
+		text-decoration: none;
+		color: rgb(var(--text-muted));
+	}
+	.page-eyebrow a:hover {
+		color: var(--accent);
+	}
+	.page-title {
+		font-size: var(--h1);
+		margin: 0 0 0.6rem;
+	}
+	.page-lead {
+		color: rgb(var(--text-muted));
+		font-size: var(--text-lg);
+		max-width: 56ch;
+		margin: 0;
+	}
+</style>

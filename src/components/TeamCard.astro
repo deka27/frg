@@ -1,0 +1,178 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import avatarFallback from '../assets/avatar.jpg';
+
+interface Props {
+	member: CollectionEntry<'team'>;
+	/** PI / lead: larger horizontal feature card with bio. */
+	featured?: boolean;
+}
+const { member, featured = false } = Astro.props;
+const { name, role, photo, bio, email, links } = member.data;
+
+// Member photo (public path string) or the shared placeholder portrait.
+const photoSrc = photo ?? avatarFallback.src;
+
+const social: { label: string; href: string }[] = [];
+if (email) social.push({ label: 'Email', href: `mailto:${email}` });
+if (links?.website) social.push({ label: 'Website', href: links.website });
+if (links?.scholar) social.push({ label: 'Scholar', href: links.scholar });
+if (links?.orcid) social.push({ label: 'ORCID', href: links.orcid });
+if (links?.github) social.push({ label: 'GitHub', href: links.github });
+if (links?.linkedin) social.push({ label: 'LinkedIn', href: links.linkedin });
+---
+
+<article class:list={['member', { featured }]}>
+	<div class="photo">
+		<img src={photoSrc} alt={name} loading="lazy" />
+	</div>
+	<div class="member-body">
+		<h4 class="name">{name}</h4>
+		<p class="role">{role}</p>
+		{featured && bio && <p class="bio">{bio}</p>}
+		{
+			social.length > 0 && (
+				<div class="links">
+					{social.map((s) => (
+						<a
+							href={s.href}
+							target={s.href.startsWith('mailto:') ? undefined : '_blank'}
+							rel="noopener"
+						>
+							{s.label}
+						</a>
+					))}
+				</div>
+			)
+		}
+	</div>
+</article>
+
+<style>
+	.member {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+	}
+	.photo {
+		position: relative;
+		aspect-ratio: 1 / 1;
+		border-radius: var(--radius);
+		overflow: hidden;
+		background: var(--surface-sunken);
+		box-shadow: inset 0 0 0 1px rgb(var(--border));
+	}
+	.photo img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		display: block;
+		transition: transform 0.4s var(--ease-out);
+	}
+	.member:hover .photo img {
+		transform: scale(1.04);
+	}
+	/* subtle crimson wash that lifts on hover, ties placeholders + photos to the brand */
+	.photo::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(160deg, rgba(var(--crimson), 0) 55%, rgba(var(--crimson), 0.28));
+		opacity: 0.9;
+		transition: opacity 0.3s var(--ease-out);
+		pointer-events: none;
+	}
+	.member:hover .photo::after {
+		opacity: 0.45;
+	}
+	.member-body {
+		display: flex;
+		flex-direction: column;
+		flex: 1;
+		padding-top: 0.9rem;
+	}
+	.name {
+		margin: 0;
+		font-size: 1.1rem;
+		line-height: 1.2;
+		letter-spacing: -0.01em;
+		text-wrap: balance;
+	}
+	.role {
+		margin: 0.25rem 0 0;
+		font-family: var(--font-mono);
+		color: var(--accent);
+		font-size: 0.76rem;
+		font-weight: 500;
+	}
+	.bio {
+		margin: 0.7rem 0 0;
+		font-size: 0.98rem;
+		color: rgb(var(--text-muted));
+		line-height: 1.55;
+		max-width: 48ch;
+	}
+	.links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem 0.9rem;
+		margin-top: auto;
+		padding-top: 0.8rem;
+	}
+	.links a {
+		font-family: var(--font-mono);
+		font-size: 0.76rem;
+		text-decoration: none;
+		color: rgb(var(--text-muted));
+		border-bottom: 1px solid transparent;
+		transition:
+			color 0.18s var(--ease-out),
+			border-color 0.18s var(--ease-out);
+	}
+	.links a:hover {
+		color: var(--accent);
+		border-bottom-color: var(--accent);
+	}
+
+	/* PI / featured: horizontal, photo beside the bio */
+	.member.featured {
+		flex-direction: row;
+		gap: clamp(1.25rem, 3vw, 2rem);
+		align-items: stretch;
+	}
+	.member.featured .photo {
+		flex: none;
+		width: clamp(150px, 22vw, 210px);
+		aspect-ratio: 1 / 1;
+		align-self: flex-start;
+	}
+	.member.featured .member-body {
+		padding-top: 0.2rem;
+	}
+	.member.featured .name {
+		font-size: 1.45rem;
+	}
+
+	@media (max-width: 540px) {
+		.member.featured {
+			flex-direction: column;
+		}
+		/* Slightly smaller, centered portraits in the single-column mobile layout. */
+		.photo {
+			max-width: 290px;
+			margin-inline: auto;
+		}
+		.member-body {
+			text-align: center;
+		}
+		.links {
+			justify-content: center;
+		}
+		.member.featured .photo {
+			width: 100%;
+		}
+		.member.featured .member-body {
+			padding-top: 0.9rem;
+		}
+	}
+</style>

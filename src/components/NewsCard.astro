@@ -1,0 +1,152 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import FormattedDate from './FormattedDate.astro';
+
+interface Props {
+	post: CollectionEntry<'news'>;
+}
+const { post } = Astro.props;
+const { title, description, pubDate, heroImage, tags } = post.data;
+---
+
+<article class="news-card">
+	<a class="link" href={`/news/${post.id}/`}>
+		{
+			heroImage ? (
+				<Image class="thumb" width={760} height={428} src={heroImage} alt="" />
+			) : (
+				<div class="thumb thumb--motif" aria-hidden="true">
+					<svg viewBox="0 0 200 112" role="presentation" preserveAspectRatio="xMidYMid slice">
+						<line x1="30" y1="80" x2="80" y2="40" />
+						<line x1="80" y1="40" x2="130" y2="64" />
+						<line x1="130" y1="64" x2="170" y2="32" />
+						<line x1="80" y1="40" x2="60" y2="86" />
+						<circle cx="30" cy="80" r="3" />
+						<circle cx="80" cy="40" r="4.5" class="hot" />
+						<circle cx="130" cy="64" r="3" />
+						<circle cx="170" cy="32" r="3.5" />
+						<circle cx="60" cy="86" r="2.5" />
+					</svg>
+				</div>
+			)
+		}
+		<div class="body">
+			<p class="meta">
+				<FormattedDate date={pubDate} />
+				{tags.length > 0 && <span class="tag-pill">{tags[0]}</span>}
+			</p>
+			<h2 class="title">{title}</h2>
+			<p class="desc">{description}</p>
+			<span class="more">Read more <span class="arrow" aria-hidden="true">→</span></span>
+		</div>
+	</a>
+</article>
+
+<style>
+	.news-card {
+		border: 1px solid rgb(var(--border));
+		border-radius: var(--radius);
+		overflow: hidden;
+		background: var(--surface);
+		transition:
+			transform 0.25s var(--ease-out),
+			box-shadow 0.25s var(--ease-out),
+			border-color 0.25s var(--ease-out);
+	}
+	.news-card:hover {
+		transform: translateY(-4px);
+		box-shadow: var(--shadow-md);
+		border-color: rgb(var(--border-strong));
+	}
+	/* Ring the whole card on keyboard focus — the inner link's ring would be clipped
+	   by the card's overflow:hidden. */
+	.news-card:has(.link:focus-visible) {
+		outline: 3px solid var(--accent);
+		outline-offset: 2px;
+	}
+	.link {
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		text-decoration: none;
+		color: inherit;
+	}
+	.link:focus-visible {
+		outline: none;
+	}
+	.thumb {
+		width: 100%;
+		aspect-ratio: 16 / 9;
+		object-fit: cover;
+		display: block;
+	}
+	.thumb--motif {
+		background:
+			radial-gradient(120% 120% at 75% 15%, rgba(var(--crimson), 0.12), transparent 65%),
+			var(--surface-sunken);
+		border-bottom: 1px solid rgb(var(--border));
+	}
+	.thumb--motif svg {
+		width: 100%;
+		height: 100%;
+	}
+	.thumb--motif line {
+		stroke: rgba(var(--crimson), 0.35);
+		stroke-width: 1;
+	}
+	.thumb--motif circle {
+		fill: rgba(var(--crimson), 0.5);
+	}
+	.thumb--motif circle.hot {
+		fill: rgb(var(--crimson));
+	}
+	.body {
+		padding: 1.3rem 1.4rem 1.5rem;
+		display: flex;
+		flex-direction: column;
+		flex: 1;
+	}
+	.meta {
+		display: flex;
+		align-items: center;
+		gap: 0.7rem;
+		font-family: var(--font-mono);
+		color: rgb(var(--text-muted));
+		font-size: 0.78rem;
+		margin: 0 0 0.5rem;
+	}
+	.tag-pill {
+		color: var(--accent);
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		font-size: 0.68rem;
+		font-weight: 500;
+	}
+	.title {
+		font-size: 1.2rem;
+		margin: 0 0 0.4rem;
+		line-height: 1.25;
+		letter-spacing: -0.015em;
+	}
+	.desc {
+		color: rgb(var(--text-muted));
+		margin: 0 0 1rem;
+		font-size: 0.96rem;
+	}
+	.more {
+		margin-top: auto;
+		font-family: var(--font-mono);
+		color: var(--accent);
+		font-weight: 500;
+		font-size: 0.82rem;
+	}
+	.more .arrow {
+		display: inline-block;
+		transition: transform 0.25s var(--ease-out);
+	}
+	.news-card:hover .more .arrow,
+	.news-card:has(.link:focus-visible) .more .arrow {
+		transform: translateX(3px);
+	}
+</style>

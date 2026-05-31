@@ -1,0 +1,31 @@
+---
+import { getCollection } from 'astro:content';
+import Section from './Section.astro';
+import PublicationItem from './PublicationItem.astro';
+
+const all = await getCollection('publications');
+const featured = all.filter((p) => p.data.featured);
+const list = (featured.length ? featured : all)
+	.sort((a, b) => b.data.year - a.data.year)
+	.slice(0, 4);
+---
+
+<Section id="publications" title="Publications" intro="Selected recent work from the lab." alt>
+	<div class="pub-list">
+		{list.map((pub) => <PublicationItem pub={pub} />)}
+	</div>
+	<div class="section-cta">
+		<a class="btn btn-outline" href="/publications">
+			View all publications <span class="arrow" aria-hidden="true">→</span>
+		</a>
+	</div>
+</Section>
+
+<style>
+	.pub-list {
+		border-top: 1px solid rgb(var(--border-strong));
+	}
+	.section-cta {
+		margin-top: var(--space-md);
+	}
+</style>

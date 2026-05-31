@@ -1,0 +1,584 @@
+---
+import { SITE } from '../consts';
+import BrainScene from './BrainScene.astro';
+---
+
+<section id="home" class="hero">
+	<canvas id="synapse-field" class="hero-field" aria-hidden="true"></canvas>
+	<BrainScene />
+	<div class="hero-vignette" aria-hidden="true"></div>
+
+	<div class="container hero-inner">
+		<div class="hero-content">
+			<p class="hero-meta">
+				<span class="hero-meta__dot" aria-hidden="true"></span>
+				{SITE.institution} · {SITE.location.split('·').pop()?.trim()}
+			</p>
+			<h1 class="hero-title">{SITE.name}</h1>
+			<p class="hero-tagline">{SITE.tagline}</p>
+			<div class="hero-actions">
+				<a class="btn hero-btn-primary" href="/#contact">Get in touch</a>
+				<a class="btn hero-btn-ghost" href="/#publications">
+					Read our work <span class="arrow" aria-hidden="true">→</span>
+				</a>
+			</div>
+		</div>
+	</div>
+
+	<a class="scroll-cue" href="/#about" aria-label="Scroll to the rest of the page">
+		<span class="scroll-cue__line" aria-hidden="true"></span>
+		<span class="scroll-cue__text">Scroll</span>
+	</a>
+
+	<!-- Image credit (CC BY 4.0 attribution for the brain point cloud) -->
+	<div class="hero-credit">
+		<button
+			id="credit-btn"
+			class="hero-credit__btn"
+			type="button"
+			aria-label="Image credit"
+			aria-expanded="false"
+			aria-controls="credit-toast"
+		>i</button>
+		<div id="credit-toast" class="hero-credit__toast" role="dialog" aria-label="Image credit" hidden>
+			<p>
+				3D Brain: <a
+					href="https://sketchfab.com/3d-models/brain-point-cloud-c427ea0aee214141a78eba37bf9b76bb"
+					target="_blank"
+					rel="noopener">Brain Point Cloud</a
+				>
+				by <a href="https://sketchfab.com/terrielsimmons" target="_blank" rel="noopener">Terrie Simmons-Ehrhardt</a>,
+				licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.
+				Modified by <a href="https://github.com/deka27" target="_blank" rel="noopener">Kaustav</a>.
+			</p>
+			<button id="credit-close" class="hero-credit__close" type="button" aria-label="Dismiss">×</button>
+		</div>
+	</div>
+</section>
+
+<style>
+	.hero {
+		position: relative;
+		min-height: min(100svh, 920px);
+		display: flex;
+		align-items: flex-end;
+		overflow: hidden;
+		isolation: isolate;
+		background:
+			radial-gradient(54% 64% at 70% 42%, rgba(var(--crimson-hi), 0.5) 0%, rgba(var(--crimson-hi), 0) 62%),
+			radial-gradient(120% 130% at 78% 18%, var(--crimson-deep-1) 0%, var(--crimson-deep-2) 44%, var(--crimson-deep-3) 100%),
+			var(--crimson-deep-3);
+	}
+
+	.hero-field {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		z-index: -2;
+		display: block;
+	}
+
+	/* Legibility: darken the lower-left under the text without dimming the field above */
+	.hero-vignette {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		background: linear-gradient(
+			to top right,
+			rgba(20, 2, 3, 0.82) 0%,
+			rgba(20, 2, 3, 0.34) 36%,
+			rgba(20, 2, 3, 0) 64%
+		);
+		pointer-events: none;
+	}
+
+	.hero-inner {
+		width: var(--container);
+		padding-block: clamp(3rem, 12vh, 7rem);
+	}
+	.hero-content {
+		max-width: 21ch;
+	}
+
+	.hero-meta {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.6rem;
+		font-family: var(--font-mono);
+		font-size: var(--text-sm);
+		font-weight: 500;
+		letter-spacing: 0.01em;
+		color: rgba(255, 228, 224, 0.86);
+		margin: 0 0 1.4rem;
+	}
+	.hero-meta__dot {
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background: var(--glow);
+		box-shadow: 0 0 12px 2px rgba(255, 90, 82, 0.8);
+		animation: node-pulse 2.6s var(--ease-out) infinite;
+	}
+	@keyframes node-pulse {
+		0%,
+		100% {
+			opacity: 1;
+			transform: scale(1);
+		}
+		50% {
+			opacity: 0.55;
+			transform: scale(0.82);
+		}
+	}
+
+	.hero-title {
+		color: #fff;
+		font-weight: 800;
+		font-size: var(--display);
+		line-height: 0.98;
+		letter-spacing: -0.035em;
+		margin: 0 0 0.5rem;
+		text-wrap: balance;
+		overflow-wrap: normal;
+		word-break: keep-all;
+		hyphens: none;
+	}
+	.hero-tagline {
+		font-size: clamp(1.15rem, 0.95rem + 0.9vw, 1.7rem);
+		line-height: 1.3;
+		color: rgba(255, 235, 232, 0.92);
+		font-weight: 400;
+		margin: 0 0 2.2rem;
+		max-width: 22ch;
+	}
+
+	.hero-actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.75rem 1.5rem;
+	}
+	.hero-btn-primary {
+		background: #fff;
+		color: rgb(var(--crimson));
+		font-weight: 700;
+	}
+	.hero-btn-primary:hover {
+		background: #fff;
+		color: rgb(var(--crimson-dark));
+		transform: translateY(-2px);
+		box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+	}
+	.hero-btn-primary:active {
+		transform: translateY(0);
+		box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+	}
+	.hero-btn-ghost {
+		color: #fff;
+		font-weight: 600;
+		padding-inline: 0.2rem;
+	}
+	.hero-btn-ghost:hover {
+		color: #fff;
+	}
+
+	/* The global focus ring is crimson; invisible on this deep-crimson ground. Use white here. */
+	.hero a:focus-visible,
+	.hero .btn:focus-visible,
+	.hero button:focus-visible {
+		outline: 3px solid #fff;
+		outline-offset: 3px;
+	}
+
+	.scroll-cue {
+		position: absolute;
+		left: 50%;
+		bottom: 1.5rem;
+		transform: translateX(-50%);
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.6rem;
+		color: rgba(255, 228, 224, 0.7);
+		text-decoration: none;
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		letter-spacing: 0.18em;
+		text-transform: uppercase;
+	}
+	.scroll-cue:hover {
+		color: #fff;
+	}
+	.scroll-cue__line {
+		width: 1px;
+		height: 2.6rem;
+		background: linear-gradient(to bottom, transparent, rgba(255, 228, 224, 0.7));
+		position: relative;
+		overflow: hidden;
+	}
+	.scroll-cue__line::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(to bottom, transparent, #fff);
+		transform: translateY(-100%);
+		animation: cue-trace 2s var(--ease-out) infinite;
+	}
+	@keyframes cue-trace {
+		0% {
+			transform: translateY(-100%);
+		}
+		60%,
+		100% {
+			transform: translateY(100%);
+		}
+	}
+
+	/* Image credit button + toast (bottom-right) */
+	.hero-credit {
+		position: absolute;
+		right: clamp(1rem, 3vw, 2rem);
+		bottom: clamp(1rem, 3vw, 2rem);
+		z-index: var(--z-base);
+	}
+	.hero-credit__btn {
+		position: relative;
+		width: 30px;
+		height: 30px;
+		border-radius: 50%;
+		display: grid;
+		place-items: center;
+		font-family: var(--font-mono);
+		font-size: 0.85rem;
+		font-style: italic;
+		color: rgba(255, 235, 232, 0.8);
+		background: rgba(255, 255, 255, 0.06);
+		border: 1px solid rgba(255, 235, 232, 0.3);
+		cursor: pointer;
+		transition:
+			background-color 0.2s var(--ease-out),
+			color 0.2s var(--ease-out),
+			border-color 0.2s var(--ease-out);
+	}
+	/* Expand the tap target to 44px without enlarging the visible dot */
+	.hero-credit__btn::before {
+		content: '';
+		position: absolute;
+		inset: -7px;
+		border-radius: 50%;
+	}
+	.hero-credit__btn:hover {
+		color: #fff;
+		border-color: rgba(255, 235, 232, 0.7);
+		background: rgba(255, 255, 255, 0.12);
+	}
+	.hero-credit__toast {
+		position: absolute;
+		right: 0;
+		bottom: calc(100% + 0.6rem);
+		width: max-content;
+		max-width: min(20rem, 70vw);
+		display: flex;
+		align-items: flex-start;
+		gap: 0.6rem;
+		padding: 0.8rem 0.9rem;
+		background: rgba(28, 4, 5, 0.92);
+		border: 1px solid rgba(255, 120, 110, 0.3);
+		border-radius: var(--radius);
+		box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+		backdrop-filter: blur(8px);
+		opacity: 0;
+		transform: translateY(6px);
+		transition:
+			opacity 0.22s var(--ease-out),
+			transform 0.22s var(--ease-out);
+	}
+	.hero-credit__toast[hidden] {
+		display: none;
+	}
+	.hero-credit__toast.show {
+		opacity: 1;
+		transform: translateY(0);
+	}
+	.hero-credit__toast p {
+		margin: 0;
+		font-size: 0.82rem;
+		line-height: 1.5;
+		color: rgba(255, 235, 232, 0.9);
+	}
+	.hero-credit__toast a {
+		color: #fff;
+		text-decoration: underline;
+		text-underline-offset: 2px;
+	}
+	.hero-credit__close {
+		position: relative;
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 24px;
+		height: 24px;
+		margin: -4px -4px 0 0;
+		background: none;
+		border: 0;
+		color: rgba(255, 235, 232, 0.7);
+		font-size: 1.1rem;
+		line-height: 1;
+		cursor: pointer;
+		padding: 0;
+	}
+	.hero-credit__close::before {
+		content: '';
+		position: absolute;
+		inset: -10px;
+	}
+	.hero-credit__close:hover {
+		color: #fff;
+	}
+
+	@media (max-width: 600px) {
+		.hero-content {
+			max-width: 100%;
+		}
+		.scroll-cue {
+			display: none;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.hero-meta__dot,
+		.scroll-cue__line::after {
+			animation: none;
+		}
+		.hero-credit__toast {
+			transition: none;
+		}
+	}
+</style>
+
+<script>
+	type FieldNode = { x: number; y: number; vx: number; vy: number; r: number; z: number; bright: boolean };
+	type Pulse = { a: number; b: number; t: number; speed: number };
+
+	const canvas = document.getElementById('synapse-field') as HTMLCanvasElement | null;
+
+	if (canvas) {
+		const ctx = canvas.getContext('2d', { alpha: true })!;
+		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const fine = window.matchMedia('(pointer: fine)').matches;
+
+		let w = 0;
+		let h = 0;
+		let dpr = 1;
+		let frame = 0;
+		let raf = 0;
+		let running = false;
+
+		let nodes: FieldNode[] = [];
+		let pulses: Pulse[] = [];
+		const LINK_DIST = 150;
+		const PROBE_DIST = 190;
+		const PARALLAX = 12;
+		const pointer = { x: -9999, y: -9999, active: false };
+		const par = { x: 0, y: 0, tx: 0, ty: 0 };
+
+		const px = (n: FieldNode) => n.x + par.x * n.z;
+		const py = (n: FieldNode) => n.y + par.y * n.z;
+
+		function build() {
+			const rect = canvas!.getBoundingClientRect();
+			w = rect.width;
+			h = rect.height;
+			dpr = Math.min(window.devicePixelRatio || 1, 2);
+			canvas!.width = Math.round(w * dpr);
+			canvas!.height = Math.round(h * dpr);
+			ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+			const count = Math.min(72, Math.round((w * h) / 20000));
+			nodes = Array.from({ length: count }, () => ({
+				x: Math.random() * w,
+				y: Math.random() * h,
+				vx: (Math.random() - 0.5) * 0.16,
+				vy: (Math.random() - 0.5) * 0.16,
+				r: Math.random() * 1.6 + 0.8,
+				z: 0.4 + Math.random() * 0.6,
+				bright: Math.random() < 0.16,
+			}));
+			pulses = [];
+		}
+
+		function spawnPulse() {
+			if (pulses.length >= 3) return;
+			const ai = Math.floor(Math.random() * nodes.length);
+			const a = nodes[ai];
+			const near: number[] = [];
+			for (let j = 0; j < nodes.length; j++) {
+				if (j === ai) continue;
+				if (Math.hypot(a.x - nodes[j].x, a.y - nodes[j].y) < LINK_DIST) near.push(j);
+			}
+			if (!near.length) return;
+			const bi = near[Math.floor(Math.random() * near.length)];
+			pulses.push({ a: ai, b: bi, t: 0, speed: 0.012 + Math.random() * 0.012 });
+		}
+
+		function draw() {
+			ctx.clearRect(0, 0, w, h);
+			for (let i = 0; i < nodes.length; i++) {
+				const a = nodes[i];
+				for (let j = i + 1; j < nodes.length; j++) {
+					const b = nodes[j];
+					const dist = Math.hypot(a.x - b.x, a.y - b.y);
+					if (dist < LINK_DIST) {
+						const t = 1 - dist / LINK_DIST;
+						const depth = Math.max(a.z, b.z);
+						ctx.strokeStyle = `rgba(255, 150, 140, ${t * (0.12 + depth * 0.14)})`;
+						ctx.lineWidth = t * depth;
+						ctx.beginPath();
+						ctx.moveTo(px(a), py(a));
+						ctx.lineTo(px(b), py(b));
+						ctx.stroke();
+					}
+				}
+			}
+			if (pointer.active) {
+				for (const n of nodes) {
+					const d = Math.hypot(px(n) - pointer.x, py(n) - pointer.y);
+					if (d < PROBE_DIST) {
+						const t = 1 - d / PROBE_DIST;
+						ctx.strokeStyle = `rgba(255, 90, 82, ${t * 0.4})`;
+						ctx.lineWidth = t * 1.1;
+						ctx.beginPath();
+						ctx.moveTo(px(n), py(n));
+						ctx.lineTo(pointer.x, pointer.y);
+						ctx.stroke();
+					}
+				}
+			}
+			for (const p of pulses) {
+				const a = nodes[p.a];
+				const b = nodes[p.b];
+				const x = px(a) + (px(b) - px(a)) * p.t;
+				const y = py(a) + (py(b) - py(a)) * p.t;
+				const fade = Math.sin(p.t * Math.PI);
+				ctx.fillStyle = `rgba(255, 134, 120, ${fade})`;
+				ctx.shadowColor = 'rgba(255, 90, 82, 0.95)';
+				ctx.shadowBlur = 12 * fade;
+				ctx.beginPath();
+				ctx.arc(x, y, 1.8, 0, Math.PI * 2);
+				ctx.fill();
+			}
+			ctx.shadowBlur = 0;
+			for (const n of nodes) {
+				const x = px(n);
+				const y = py(n);
+				const size = n.r * (0.55 + n.z * 0.85);
+				ctx.fillStyle = n.bright
+					? 'rgba(255, 110, 100, 0.85)'
+					: `rgba(255, 224, 219, ${0.28 + n.z * 0.34})`;
+				ctx.beginPath();
+				ctx.arc(x, y, size, 0, Math.PI * 2);
+				ctx.fill();
+			}
+		}
+
+		function step() {
+			frame++;
+			par.x += (par.tx - par.x) * 0.05;
+			par.y += (par.ty - par.y) * 0.05;
+			for (const n of nodes) {
+				n.x += n.vx;
+				n.y += n.vy;
+				if (n.x < -20) n.x = w + 20;
+				if (n.x > w + 20) n.x = -20;
+				if (n.y < -20) n.y = h + 20;
+				if (n.y > h + 20) n.y = -20;
+			}
+			for (let i = pulses.length - 1; i >= 0; i--) {
+				pulses[i].t += pulses[i].speed;
+				if (pulses[i].t >= 1) pulses.splice(i, 1);
+			}
+			if (frame % 60 === 0) spawnPulse();
+			draw();
+			raf = requestAnimationFrame(step);
+		}
+
+		function start() {
+			if (running || reduce) return;
+			running = true;
+			raf = requestAnimationFrame(step);
+		}
+		function stop() {
+			running = false;
+			cancelAnimationFrame(raf);
+		}
+
+		if (fine && !reduce) {
+			window.addEventListener(
+				'pointermove',
+				(e) => {
+					const rect = canvas!.getBoundingClientRect();
+					pointer.x = e.clientX - rect.left;
+					pointer.y = e.clientY - rect.top;
+					pointer.active = pointer.x >= 0 && pointer.x <= w && pointer.y >= 0 && pointer.y <= h;
+					par.tx = (pointer.x / w - 0.5) * -2 * PARALLAX;
+					par.ty = (pointer.y / h - 0.5) * -2 * PARALLAX;
+				},
+				{ passive: true },
+			);
+			window.addEventListener('pointerleave', () => {
+				pointer.active = false;
+				par.tx = 0;
+				par.ty = 0;
+			});
+		}
+
+		let resizeTimer = 0;
+		window.addEventListener('resize', () => {
+			clearTimeout(resizeTimer);
+			resizeTimer = window.setTimeout(() => {
+				build();
+				draw();
+			}, 150);
+		});
+
+		const io = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) {
+					if (entry.isIntersecting) start();
+					else stop();
+				}
+			},
+			{ threshold: 0 },
+		);
+
+		build();
+		draw();
+		if (!reduce) io.observe(canvas);
+	}
+</script>
+
+<script>
+	// Image-credit toast toggle.
+	const cBtn = document.getElementById('credit-btn');
+	const cToast = document.getElementById('credit-toast');
+	const cClose = document.getElementById('credit-close');
+	if (cBtn && cToast) {
+		let hideTimer = 0;
+		const open = () => {
+			cToast.hidden = false;
+			requestAnimationFrame(() => cToast.classList.add('show'));
+			cBtn.setAttribute('aria-expanded', 'true');
+			clearTimeout(hideTimer);
+			hideTimer = window.setTimeout(close, 8000);
+		};
+		const close = () => {
+			clearTimeout(hideTimer);
+			cToast.classList.remove('show');
+			cBtn.setAttribute('aria-expanded', 'false');
+			window.setTimeout(() => { if (!cToast.classList.contains('show')) cToast.hidden = true; }, 240);
+		};
+		cBtn.addEventListener('click', () => (cToast.classList.contains('show') ? close() : open()));
+		cClose?.addEventListener('click', close);
+		document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && cToast.classList.contains('show')) close(); });
+	}
+</script>

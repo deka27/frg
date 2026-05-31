@@ -1,0 +1,114 @@
+---
+import { SITE } from '../consts';
+---
+
+<section id="contact" class="contact-band">
+	<div class="container contact-inner">
+		<div class="contact-text">
+			<p class="contact-kicker">
+				<span class="dot" aria-hidden="true"></span> Work with us
+			</p>
+			<h2 class="contact-title">Interested in collaborating, or in joining the lab?</h2>
+			<p class="contact-sub">
+				We welcome prospective students, postdocs, and collaborators working on early brain
+				development and neuroimaging methods.
+			</p>
+		</div>
+		<div class="contact-actions">
+			<a class="btn contact-btn" href={`mailto:${SITE.email}`}>
+				Email the lab <span class="arrow" aria-hidden="true">→</span>
+			</a>
+			<a class="contact-email" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+			<p class="contact-loc">{SITE.location}</p>
+		</div>
+	</div>
+</section>
+
+<style>
+	.contact-band {
+		scroll-margin-top: calc(var(--nav-height) + var(--space-sm));
+		background: radial-gradient(130% 140% at 85% 10%, var(--crimson-contact) 0%, var(--crimson-deep-1) 45%, var(--crimson-deep-2) 100%);
+		color: #fff;
+		overflow: hidden;
+	}
+	.contact-inner {
+		display: grid;
+		grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+		gap: var(--space-lg) clamp(2rem, 6vw, 5rem);
+		align-items: center;
+		padding-block: var(--space-xl);
+	}
+	.contact-kicker {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.55rem;
+		font-family: var(--font-mono);
+		font-size: var(--text-sm);
+		color: rgba(255, 235, 232, 0.85);
+		margin: 0 0 1rem;
+	}
+	.contact-kicker .dot {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: var(--glow-warm);
+		box-shadow: 0 0 10px 1px rgba(255, 122, 114, 0.8);
+	}
+	.contact-title {
+		color: #fff;
+		font-size: clamp(1.8rem, 1.3rem + 2.2vw, 2.9rem);
+		line-height: 1.08;
+		letter-spacing: -0.03em;
+		margin: 0 0 0.9rem;
+		max-width: 18ch;
+	}
+	.contact-sub {
+		color: rgba(255, 240, 238, 0.86);
+		font-size: 1.08rem;
+		max-width: 48ch;
+		margin: 0;
+	}
+
+	.contact-actions {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.9rem;
+	}
+	.contact-btn {
+		background: #fff;
+		color: rgb(var(--crimson));
+		font-weight: 700;
+	}
+	.contact-btn:hover {
+		background: #fff;
+		color: rgb(var(--crimson-dark));
+		transform: translateY(-2px);
+		box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
+	}
+	.contact-email {
+		font-family: var(--font-mono);
+		font-size: 0.95rem;
+		color: #fff;
+		text-decoration: none;
+		border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+		padding-bottom: 1px;
+	}
+	.contact-email:hover {
+		color: #fff;
+		border-bottom-color: #fff;
+	}
+	.contact-loc {
+		margin: 0;
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		color: rgba(255, 240, 238, 0.6);
+	}
+
+	@media (max-width: 760px) {
+		.contact-inner {
+			grid-template-columns: 1fr;
+			gap: var(--space-md);
+		}
+	}
+</style>

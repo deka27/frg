@@ -1,0 +1,41 @@
+# Publications — add an entry to publish a paper, delete one to remove it.
+# The site groups entries by `year` automatically, so order here doesn't matter.
+# `id` must be unique. Set `featured: true` to surface a paper in the homepage preview.
+#
+# type: journal | conference | preprint | thesis | workshop
+# Optional fields: doi, url, pdf (path to a file in public/, e.g. /pdfs/paper.pdf)
+
+- id: 2025-cortical-networks
+  title: "Development of cortical functional networks in the neonatal brain"
+  authors: ["Ferradal, S.", "Doe, J.", "Smith, A."]
+  venue: "NeuroImage"
+  year: 2025
+  type: journal
+  featured: true
+  doi: "10.1016/j.neuroimage.2025.00000"
+  url: "https://doi.org/10.1016/j.neuroimage.2025.00000"
+  # pdf: /pdfs/2025-cortical-networks.pdf
+
+- id: 2024-dot-infant
+  title: "High-density diffuse optical tomography of the infant visual cortex"
+  authors: ["Roe, R.", "Ferradal, S."]
+  venue: "Journal of Neural Engineering"
+  year: 2024
+  type: journal
+  featured: true
+  doi: "10.1088/1741-2552/00000"
+
+- id: 2024-preterm-connectivity
+  title: "Altered functional connectivity in preterm infants at term-equivalent age"
+  authors: ["Doe, J.", "Ferradal, S."]
+  venue: "OHBM Annual Meeting"
+  year: 2024
+  type: conference
+
+- id: 2023-fetal-atlas
+  title: "A multimodal atlas of the third-trimester human brain"
+  authors: ["Smith, A.", "Roe, R.", "Ferradal, S."]
+  venue: "bioRxiv"
+  year: 2023
+  type: preprint
+  url: "https://www.biorxiv.org/content/00000"

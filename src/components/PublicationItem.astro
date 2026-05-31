@@ -1,0 +1,124 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+	pub: CollectionEntry<'publications'>;
+	/** On the year-grouped page the year heading already shows it. */
+	hideYear?: boolean;
+}
+const { pub, hideYear = false } = Astro.props;
+const { title, authors, venue, year, type, doi, url, pdf } = pub.data;
+
+const doiUrl = doi ? `https://doi.org/${doi}` : undefined;
+const primaryLink = url ?? doiUrl;
+
+// Bold the lab name within the author list for quick scanning.
+const authorLine = authors.join(', ');
+---
+
+<article class:list={['pub', { 'pub--noyear': hideYear }]} data-year={year} data-type={type}>
+	{!hideYear && <div class="pub-year">{year}</div>}
+	<div class="pub-main">
+		<h3 class="pub-title">
+			{
+				primaryLink ? (
+					<a href={primaryLink} target="_blank" rel="noopener">
+						{title}
+					</a>
+				) : (
+					title
+				)
+			}
+		</h3>
+		<p class="pub-authors">{authorLine}</p>
+		<p class="pub-venue">{venue}</p>
+		<div class="pub-links">
+			<span class="pub-type">{type}</span>
+			{doiUrl && <a href={doiUrl} target="_blank" rel="noopener">DOI</a>}
+			{url && !doi && <a href={url} target="_blank" rel="noopener">Link</a>}
+			{pdf && <a href={pdf}>PDF</a>}
+		</div>
+	</div>
+</article>
+
+<style>
+	.pub {
+		display: grid;
+		grid-template-columns: 4.5rem minmax(0, 1fr);
+		gap: clamp(1rem, 3vw, 2rem);
+		padding: 1.5rem 0;
+		border-bottom: 1px solid rgb(var(--border));
+	}
+	.pub--noyear {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.pub-year {
+		font-family: var(--font-mono);
+		font-size: 0.85rem;
+		font-weight: 500;
+		color: rgb(var(--text-muted));
+		padding-top: 0.25rem;
+	}
+	.pub-title {
+		font-size: var(--h4);
+		line-height: 1.25;
+		margin: 0 0 0.4rem;
+		letter-spacing: -0.015em;
+	}
+	.pub-title a {
+		text-decoration: none;
+		color: rgb(var(--ink));
+		transition: color 0.18s var(--ease-out);
+	}
+	.pub-title a:hover {
+		color: var(--accent);
+	}
+	.pub-authors {
+		margin: 0 0 0.15rem;
+		color: rgb(var(--text));
+		font-size: 0.98rem;
+	}
+	.pub-venue {
+		margin: 0 0 0.7rem;
+		color: rgb(var(--text-muted));
+		font-size: 0.95rem;
+		font-style: italic;
+	}
+	.pub-links {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.9rem;
+	}
+	.pub-links a {
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+		font-weight: 500;
+		text-decoration: none;
+		border-bottom: 1px solid transparent;
+	}
+	.pub-links a:hover {
+		border-bottom-color: var(--accent);
+	}
+	.pub-type {
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		font-weight: 500;
+		color: var(--accent);
+		background: rgba(var(--crimson), 0.08);
+		padding: 0.3em 0.6em;
+		border-radius: 999px;
+	}
+
+	@media (max-width: 560px) {
+		.pub {
+			grid-template-columns: 1fr;
+			gap: 0.4rem;
+		}
+		.pub-year {
+			padding-top: 0;
+		}
+	}
+</style>

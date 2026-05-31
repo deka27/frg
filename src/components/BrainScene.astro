@@ -1,0 +1,246 @@
+---
+// 3D brain hero motif (Three.js). A real cortical-surface point cloud (view-baked to the
+// visible front shell, ~128k pts) rendered as glowing crimson points with a height-ramp
+// colour, gentle idle sway + cursor tilt, shimmer, depth-fade + ridge glow, and gold
+// neural-activation signals that travel/zig-zag along the cortex with randomised params.
+// Reduced-motion → static render; no WebGL → static stroked-brain SVG fallback.
+// Point-cloud source: user-provided (see DESIGN.md — confirm licence/attribution).
+import brainRaw from '../assets/brain-sagittal.svg?raw';
+const brainD = brainRaw.match(/<path[^>]*\sd="([^"]+)"/s)?.[1] ?? '';
+---
+
+<div class="brain-scene" aria-hidden="true">
+	<canvas class="brain-gl"></canvas>
+	<svg class="brain-fallback" viewBox="0 0 511 456" xmlns="http://www.w3.org/2000/svg">
+		<path d={brainD}></path>
+	</svg>
+</div>
+
+<style>
+	.brain-scene {
+		position: absolute;
+		z-index: -1;
+		top: 50%;
+		/* Anchor the brain's right edge to the content column's right edge (follows the
+		   responsive --container), so it scales with the layout, not the viewport edge. */
+		right: max(1.5rem, calc((100% - var(--container)) / 2));
+		width: clamp(380px, 42vw, 600px);
+		aspect-ratio: 1 / 1;
+		transform: translateY(-50%);
+		pointer-events: none;
+	}
+	.brain-gl {
+		width: 100%;
+		height: 100%;
+		display: block;
+	}
+	.brain-fallback {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		display: none;
+		filter: drop-shadow(0 0 9px rgba(255, 70, 64, 0.3));
+	}
+	.brain-fallback path {
+		fill: none;
+		stroke: rgba(255, 178, 168, 0.6);
+		stroke-width: 1.7;
+		stroke-linejoin: round;
+		stroke-linecap: round;
+	}
+	.brain-scene.no3d .brain-gl {
+		display: none;
+	}
+	.brain-scene.no3d .brain-fallback {
+		display: block;
+	}
+	@media (max-width: 600px) {
+		.brain-scene {
+			width: min(82vw, 360px);
+			top: 31%;
+			right: 50%;
+			transform: translate(50%, -50%);
+		}
+	}
+</style>
+
+<script>
+	import pointsUrl from '../assets/brain-points.bin?url';
+
+	const root = document.querySelector<HTMLElement>('.brain-scene');
+	const glCanvas = root?.querySelector<HTMLCanvasElement>('.brain-gl');
+
+	function webglOK(): boolean {
+		try {
+			const c = document.createElement('canvas');
+			return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')));
+		} catch {
+			return false;
+		}
+	}
+
+	const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	if (!root || !glCanvas || !webglOK()) {
+		root?.classList.add('no3d');
+	} else {
+		// Start the point-cloud download immediately, but defer the heavy Three.js parse +
+		// WebGL setup to idle time so they never block first paint / interaction.
+		const pointsPromise = fetch(pointsUrl).then((r) => r.arrayBuffer());
+		const startInit = () =>
+			init(pointsPromise).catch((e) => { console.error('brain init failed', e); root!.classList.add('no3d'); });
+		if ('requestIdleCallback' in window) requestIdleCallback(startInit, { timeout: 2000 });
+		else setTimeout(startInit, 200);
+	}
+
+	async function init(pointsPromise: Promise<ArrayBuffer>) {
+		const THREE = await import('three');
+		const ab = await pointsPromise;
+		const dv = new DataView(ab);
+		const N = dv.getUint32(0, true);
+		// Quantized format (v2): u32 N | 6×f32 bbox | N×u16 xyz | N×u8 height | N×u8 rand.
+		// Positions are dequantized from the bbox; height is the shader's pre-contrast h.
+		const minX=dv.getFloat32(4,true), minY=dv.getFloat32(8,true), minZ=dv.getFloat32(12,true);
+		const maxX=dv.getFloat32(16,true), maxY=dv.getFloat32(20,true), maxZ=dv.getFloat32(24,true);
+		const posU16 = new Uint16Array(ab, 28, N * 3);
+		const hU8 = new Uint8Array(ab, 28 + N * 6, N);
+		const randU8 = new Uint8Array(ab, 28 + N * 6 + N, N);
+		const positions = new Float32Array(N * 3);
+		const sx=(maxX-minX)/65535, sy=(maxY-minY)/65535, sz=(maxZ-minZ)/65535;
+		for (let i = 0; i < N; i++) {
+			positions[i*3]   = minX + posU16[i*3]   * sx;
+			positions[i*3+1] = minY + posU16[i*3+1] * sy;
+			positions[i*3+2] = minZ + posU16[i*3+2] * sz;
+		}
+		const aHeight = new Float32Array(N), aRand = new Float32Array(N);
+		for (let i = 0; i < N; i++) { aHeight[i]=hU8[i]/255; aRand[i]=randU8[i]/255; }
+
+		const mobile = window.matchMedia('(max-width: 600px)').matches;
+		const renderer = new THREE.WebGLRenderer({ canvas: glCanvas!, alpha: true, antialias: true });
+		renderer.setClearColor(0x000000, 0);
+		renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.75 : 2));
+
+		const scene = new THREE.Scene();
+		const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+		const group = new THREE.Group();
+		scene.add(group);
+
+		const geo = new THREE.BufferGeometry();
+		geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+		geo.setAttribute('aHeight', new THREE.BufferAttribute(aHeight, 1));
+		geo.setAttribute('aRand', new THREE.BufferAttribute(aRand, 1));
+
+		const mat = new THREE.ShaderMaterial({
+			uniforms: {
+				uTime: { value: 0 }, uSize: { value: mobile ? 3.4 : 3.0 }, uContrast: { value: 1.4 },
+				uShimmer: { value: 0.22 }, uGlow: { value: 0.5 }, uDepthFade: { value: 0.55 },
+				uBg: { value: new THREE.Color(0x1a0203) }, uDepthNear: { value: 1.0 }, uDepthFar: { value: 5.0 },
+				uSigTube: { value: 0.09 }, uSigIntensity: { value: 1.3 }, uSigLife: { value: 3.2 },
+				uSigColor: { value: new THREE.Color(0xffcf6a) }, // gold
+				uSigPos: { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, 0, 0, -999)) },
+				uSigDir: { value: Array.from({ length: 6 }, () => new THREE.Vector3(1, 0, 0)) },
+				uSigParam: { value: Array.from({ length: 6 }, () => new THREE.Vector4(0.6, 0.45, 0.12, 8.0)) },
+			},
+			vertexShader: `
+				attribute float aHeight; attribute float aRand;
+				uniform float uTime,uSize,uContrast,uShimmer,uGlow,uDepthFade,uDepthNear,uDepthFar,uSigTube,uSigIntensity,uSigLife;
+				uniform vec3 uBg, uSigColor; uniform vec4 uSigPos[6]; uniform vec3 uSigDir[6]; uniform vec4 uSigParam[6];
+				varying vec3 vColor;
+				vec3 ramp(float h){ vec3 c0=vec3(0.07,0.008,0.014),c1=vec3(0.36,0.03,0.04),c2=vec3(0.64,0.05,0.06),c3=vec3(0.93,0.28,0.22),c4=vec3(1.0,0.86,0.80);
+					if(h<0.25)return mix(c0,c1,h/0.25); else if(h<0.5)return mix(c1,c2,(h-0.25)/0.25); else if(h<0.75)return mix(c2,c3,(h-0.5)/0.25); return mix(c3,c4,(h-0.75)/0.25); }
+				void main(){
+					float h = clamp((aHeight - 0.5)*uContrast + 0.5, 0.0, 1.0);
+					vec3 col = ramp(h);
+					col += uGlow * smoothstep(0.72, 1.0, h) * vec3(0.5,0.18,0.15);
+					col *= 1.0 + uShimmer * sin(uTime*2.2 + aRand*6.2831) * 0.5;
+					float glow = 0.0;
+					for (int i=0;i<6;i++){ vec4 sp=uSigPos[i]; float age=uTime - sp.w;
+						if (sp.w>-900.0 && age>0.0 && age<uSigLife){ vec4 pr=uSigParam[i]; vec3 dir=uSigDir[i];
+							float front=age*pr.x; vec3 rel=position - sp.xyz; float tp=dot(rel,dir);
+							vec3 up = abs(dir.y)<0.9 ? vec3(0.0,1.0,0.0) : vec3(1.0,0.0,0.0);
+							vec3 P = normalize(cross(dir,up)); vec3 Q = cross(dir,P);
+							float wob = pr.z * sin(tp*pr.w + sp.w*3.0);
+							float offP = dot(rel,P) - wob; float offQ = dot(rel,Q); float perp = sqrt(offP*offP + offQ*offQ);
+							if (perp<uSigTube && tp<=front && tp>front-pr.y){ glow += smoothstep(uSigTube,0.0,perp) * ((tp-(front-pr.y))/pr.y) * (1.0-age/uSigLife); } } }
+					glow = clamp(glow,0.0,1.0);
+					vec4 mv = modelViewMatrix * vec4(position,1.0);
+					float dn = clamp((-mv.z - uDepthNear)/(uDepthFar - uDepthNear), 0.0, 1.0);
+					col = mix(col, uBg, uDepthFade * dn * 0.85);
+					col = mix(col, uSigColor, min(glow*uSigIntensity, 1.0));
+					col += uSigColor * glow * glow * uSigIntensity;
+					vColor = col;
+					gl_Position = projectionMatrix * mv;
+					gl_PointSize = uSize * (1.0 + glow*uSigIntensity*2.0) * (4.0 / -mv.z);
+				}
+			`,
+			fragmentShader: `
+				varying vec3 vColor;
+				void main(){ vec2 d = gl_PointCoord - vec2(0.5); if (dot(d,d) > 0.25) discard; gl_FragColor = vec4(vColor, 1.0); }
+			`,
+		});
+		group.add(new THREE.Points(geo, mat));
+
+		const BASE = { x: 0.757, y: 0.794, z: 0 };
+		const ZOOM = 1.09;
+		group.rotation.set(BASE.x, BASE.y, BASE.z);
+		geo.computeBoundingSphere();
+		const radius = geo.boundingSphere!.radius;
+		const baseDist = radius / Math.sin((camera.fov * Math.PI) / 360);
+
+		// Gold neural signal: random start point, direction, and per-signal speed/length/zig-zag.
+		function spawn(slot: number, t: number) {
+			const i0 = (Math.random()*N)|0, i1 = (Math.random()*N)|0;
+			const sx=positions[i0*3], sy=positions[i0*3+1], sz=positions[i0*3+2];
+			let dx=positions[i1*3]-sx, dy=positions[i1*3+1]-sy, dz=positions[i1*3+2]-sz;
+			const L=Math.hypot(dx,dy,dz)||1; dx/=L; dy/=L; dz/=L;
+			mat.uniforms.uSigPos.value[slot].set(sx, sy, sz, t);
+			mat.uniforms.uSigDir.value[slot].set(dx, dy, dz);
+			mat.uniforms.uSigParam.value[slot].set(
+				0.24 + Math.random()*0.3,  // speed (calmer travel)
+				0.3 + Math.random()*0.4,   // length (tail)
+				0.05 + Math.random()*0.17, // zig-zag amplitude
+				4 + Math.random()*10,      // zig-zag frequency
+			);
+		}
+
+		// Idle: gentle sway + slight tilt toward the cursor.
+		const cursor = { x: 0, y: 0 };
+		if (!reduce && window.matchMedia('(pointer: fine)').matches) {
+			window.addEventListener('pointermove', (e) => {
+				cursor.x = e.clientX / window.innerWidth - 0.5;
+				cursor.y = e.clientY / window.innerHeight - 0.5;
+			}, { passive: true });
+		}
+
+		function resize() {
+			const w = root!.clientWidth, h = root!.clientHeight;
+			if (!w || !h) return;
+			renderer.setSize(w, h, false);
+			camera.aspect = w / h; camera.updateProjectionMatrix();
+		}
+		resize();
+		new ResizeObserver(resize).observe(root!);
+		const dist = baseDist * ZOOM;
+		camera.position.set(0, 0, dist); camera.lookAt(0, 0, 0);
+		mat.uniforms.uDepthNear.value = dist - radius; mat.uniforms.uDepthFar.value = dist + radius;
+
+		if (reduce) { renderer.render(scene, camera); return; }
+
+		let raf = 0, running = false, t = 0, nextSpawn = 0.4, slot = 0;
+		function frame() {
+			t += 1 / 60;
+			mat.uniforms.uTime.value = t;
+			const ix = Math.sin(t*0.3)*0.025 + cursor.y*0.10;
+			const iy = Math.sin(t*0.23)*0.025 + cursor.x*0.14;
+			group.rotation.set(BASE.x + ix, BASE.y + iy, BASE.z);
+			if (t > nextSpawn) { spawn(slot, t); slot = (slot+1)%6; nextSpawn = t + 0.8 + Math.random()*0.7; }
+			renderer.render(scene, camera);
+			raf = requestAnimationFrame(frame);
+		}
+		const start = () => { if (!running) { running = true; raf = requestAnimationFrame(frame); } };
+		const stop = () => { running = false; cancelAnimationFrame(raf); };
+		new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? start() : stop())), { threshold: 0 }).observe(root!);
+		renderer.render(scene, camera);
+	}
+</script>

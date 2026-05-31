@@ -1,0 +1,215 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import PublicationItem from '../../components/PublicationItem.astro';
+import { SITE_TITLE } from '../../consts';
+
+const sorted = (await getCollection('publications')).sort((a, b) => b.data.year - a.data.year);
+const years = [...new Set(sorted.map((p) => p.data.year))];
+const types = [...new Set(sorted.map((p) => p.data.type))];
+const typeLabels: Record<string, string> = {
+	journal: 'Journal',
+	conference: 'Conference',
+	preprint: 'Preprint',
+	thesis: 'Thesis',
+	workshop: 'Workshop',
+};
+
+const byYear = years.map((year) => ({
+	year,
+	items: sorted.filter((p) => p.data.year === year),
+}));
+---
+
+<BaseLayout
+	title={`Publications — ${SITE_TITLE}`}
+	description="Publications from the Ferradal Research Group."
+>
+	<main class="page-main">
+		<div class="container">
+			<PageHeader
+				title="Publications"
+				lead={`The group's complete publication record. ${sorted.length} entries across ${years.length} ${years.length === 1 ? 'year' : 'years'}.`}
+				backHref="/#publications"
+			/>
+
+			<div class="filters" role="group" aria-label="Filter publications">
+				<label class="filter-year">
+					<span class="mono-label">Year</span>
+					<select id="year-filter">
+						<option value="all">All years</option>
+						{years.map((y) => <option value={y}>{y}</option>)}
+					</select>
+				</label>
+				<div class="filter-types" role="group" aria-label="Filter by type">
+					<button class="type-btn active" data-type="all" type="button" aria-pressed="true">All</button>
+					{
+						types.map((t) => (
+							<button class="type-btn" data-type={t} type="button" aria-pressed="false">
+								{typeLabels[t] ?? t}
+							</button>
+						))
+					}
+				</div>
+			</div>
+
+			<div id="pub-results">
+				{
+					byYear.map((group) => (
+						<section class="year-group" data-year-group={group.year}>
+							<h2 class="year-heading">
+								<span aria-hidden="true" class="year-tick" />
+								{group.year}
+							</h2>
+							<div class="pub-list">
+								{group.items.map((pub) => (
+									<PublicationItem pub={pub} hideYear />
+								))}
+							</div>
+						</section>
+					))
+				}
+			</div>
+			<p id="no-results" class="no-results" hidden>No publications match the selected filters.</p>
+		</div>
+	</main>
+</BaseLayout>
+
+<style>
+	/* Filters */
+	.filters {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 1rem 1.5rem;
+		margin-bottom: var(--space-lg);
+		padding-bottom: var(--space-md);
+		border-bottom: 1px solid rgb(var(--border));
+	}
+	.filter-year {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.6rem;
+	}
+	.filter-year select {
+		font-family: var(--font-mono);
+		font-size: 0.85rem;
+		min-height: 44px;
+		padding: 0.5em 2em 0.5em 0.8em;
+		border: 1px solid rgb(var(--border-strong));
+		border-radius: var(--radius-sm);
+		background:
+			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235C5454' stroke-width='1.5' fill='none'/%3E%3C/svg%3E")
+			no-repeat right 0.8em center;
+		background-color: var(--surface);
+		color: rgb(var(--ink));
+		appearance: none;
+		cursor: pointer;
+	}
+	.filter-year select:hover {
+		border-color: var(--accent);
+	}
+	.filter-types {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+	.type-btn {
+		font-family: var(--font-mono);
+		font-size: 0.78rem;
+		font-weight: 500;
+		min-height: 44px;
+		padding: 0.5em 1.1em;
+		border-radius: 999px;
+		border: 1px solid rgb(var(--border-strong));
+		background: var(--surface);
+		color: rgb(var(--text-muted));
+		cursor: pointer;
+		transition:
+			background-color 0.18s var(--ease-out),
+			color 0.18s var(--ease-out),
+			border-color 0.18s var(--ease-out);
+	}
+	.type-btn:hover {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+	.type-btn.active {
+		background: var(--accent);
+		border-color: var(--accent);
+		color: #fff;
+	}
+	.year-group {
+		margin-bottom: var(--space-lg);
+	}
+	.year-heading {
+		display: flex;
+		align-items: center;
+		gap: 0.8rem;
+		font-family: var(--font-mono);
+		font-weight: 500;
+		font-size: 1.1rem;
+		color: rgb(var(--ink));
+		margin-bottom: 0.25rem;
+		letter-spacing: 0.02em;
+	}
+	.year-tick {
+		width: 10px;
+		height: 10px;
+		border-radius: 50%;
+		background: var(--accent);
+		flex: none;
+	}
+	.no-results {
+		color: rgb(var(--text-muted));
+		font-style: italic;
+	}
+</style>
+
+<script>
+	const yearFilter = document.getElementById('year-filter') as HTMLSelectElement | null;
+	const typeButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.type-btn'));
+	const items = Array.from(document.querySelectorAll<HTMLElement>('.pub[data-year]'));
+	const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-year-group]'));
+	const noResults = document.getElementById('no-results');
+
+	let activeYear = 'all';
+	let activeType = 'all';
+
+	const apply = () => {
+		let visible = 0;
+		items.forEach((item) => {
+			const y = item.getAttribute('data-year');
+			const t = item.getAttribute('data-type');
+			const show =
+				(activeYear === 'all' || activeYear === y) && (activeType === 'all' || activeType === t);
+			item.hidden = !show;
+			if (show) visible++;
+		});
+		groups.forEach((group) => {
+			const anyVisible = Array.from(group.querySelectorAll<HTMLElement>('.pub')).some(
+				(i) => !i.hidden,
+			);
+			group.hidden = !anyVisible;
+		});
+		if (noResults) noResults.hidden = visible > 0;
+	};
+
+	yearFilter?.addEventListener('change', () => {
+		activeYear = yearFilter.value;
+		apply();
+	});
+	typeButtons.forEach((btn) => {
+		btn.addEventListener('click', () => {
+			typeButtons.forEach((b) => {
+				b.classList.remove('active');
+				b.setAttribute('aria-pressed', 'false');
+			});
+			btn.classList.add('active');
+			btn.setAttribute('aria-pressed', 'true');
+			activeType = btn.getAttribute('data-type') ?? 'all';
+			apply();
+		});
+	});
+</script>
