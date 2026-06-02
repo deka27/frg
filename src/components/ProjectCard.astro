@@ -102,7 +102,7 @@ for (let i = 0; i < nodes.length; i++) {
 		border-radius: var(--radius);
 		overflow: hidden;
 		background:
-			radial-gradient(120% 120% at 30% 20%, rgba(var(--crimson), 0.1), transparent 70%),
+			radial-gradient(120% 120% at 30% 20%, rgba(var(--brand), 0.1), transparent 70%),
 			var(--surface-sunken);
 		border: 1px solid rgb(var(--border));
 		display: grid;
@@ -118,14 +118,14 @@ for (let i = 0; i < nodes.length; i++) {
 		height: 100%;
 	}
 	.glyph-edge {
-		stroke: rgba(var(--crimson), 0.4);
+		stroke: rgba(var(--brand), 0.4);
 		stroke-width: 0.8;
 	}
 	.glyph-node {
-		fill: rgba(var(--crimson), 0.55);
+		fill: rgba(var(--brand), 0.55);
 	}
 	.glyph-node.bright {
-		fill: rgb(var(--crimson));
+		fill: rgb(var(--brand));
 	}
 
 	.title {
@@ -178,9 +178,9 @@ for (let i = 0; i < nodes.length; i++) {
 	/* Featured directions get a subtle tinted panel and a brighter glyph frame */
 	.project.featured .project-visual {
 		background:
-			radial-gradient(120% 120% at 30% 20%, rgba(var(--crimson), 0.18), transparent 72%),
+			radial-gradient(120% 120% at 30% 20%, rgba(var(--brand), 0.18), transparent 72%),
 			var(--surface-sunken);
-		border-color: rgba(var(--crimson), 0.3);
+		border-color: rgba(var(--brand), 0.3);
 	}
 
 	@media (max-width: 720px) {

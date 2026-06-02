@@ -7,4 +7,4 @@ tags: ['Announcements']
 
 We are excited to launch the new website for the Ferradal Research Group. Here you will find our latest research, meet the people behind it, and follow lab news as it happens.
 
-Browse our [projects](/#projects) to see what we are working on, explore our [publications](/publications), and [get in touch](/#contact) if you are interested in joining the lab.
+Browse our [research](/research) to see what we are working on, explore our [publications](/publications), and [get in touch](/#contact) if you are interested in joining the lab.

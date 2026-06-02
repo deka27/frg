@@ -19,7 +19,7 @@ const posts = (await getCollection('news')).sort(
 			<PageHeader
 				title="News"
 				lead="Papers, talks, grants, and the people behind them. Updates from the lab as they happen."
-				backHref="/#news"
+				backHref="/"
 			/>
 			<div class="news-grid">
 				{posts.map((post) => <NewsCard post={post} />)}

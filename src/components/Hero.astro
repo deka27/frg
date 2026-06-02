@@ -1,11 +1,14 @@
 ---
 import { SITE } from '../consts';
-import BrainScene from './BrainScene.astro';
+import brainRaw from '../assets/brain.svg?raw';
+
+// The brain artwork itself (the lab-logo node-graph) is drawn from this exact path,
+// in its native 512×512 space. Node/edge data below was extracted from the same file.
+const brainPath = brainRaw.match(/ d="([^"]+)"/)?.[1] ?? '';
 ---
 
 <section id="home" class="hero">
-	<canvas id="synapse-field" class="hero-field" aria-hidden="true"></canvas>
-	<BrainScene />
+	<canvas id="brain-field" class="hero-field" aria-hidden="true" data-path={brainPath}></canvas>
 	<div class="hero-vignette" aria-hidden="true"></div>
 
 	<div class="container hero-inner">
@@ -18,7 +21,7 @@ import BrainScene from './BrainScene.astro';
 			<p class="hero-tagline">{SITE.tagline}</p>
 			<div class="hero-actions">
 				<a class="btn hero-btn-primary" href="/#contact">Get in touch</a>
-				<a class="btn hero-btn-ghost" href="/#publications">
+				<a class="btn hero-btn-ghost" href="/publications">
 					Read our work <span class="arrow" aria-hidden="true">→</span>
 				</a>
 			</div>
@@ -29,31 +32,6 @@ import BrainScene from './BrainScene.astro';
 		<span class="scroll-cue__line" aria-hidden="true"></span>
 		<span class="scroll-cue__text">Scroll</span>
 	</a>
-
-	<!-- Image credit (CC BY 4.0 attribution for the brain point cloud) -->
-	<div class="hero-credit">
-		<button
-			id="credit-btn"
-			class="hero-credit__btn"
-			type="button"
-			aria-label="Image credit"
-			aria-expanded="false"
-			aria-controls="credit-toast"
-		>i</button>
-		<div id="credit-toast" class="hero-credit__toast" role="dialog" aria-label="Image credit" hidden>
-			<p>
-				3D Brain: <a
-					href="https://sketchfab.com/3d-models/brain-point-cloud-c427ea0aee214141a78eba37bf9b76bb"
-					target="_blank"
-					rel="noopener">Brain Point Cloud</a
-				>
-				by <a href="https://sketchfab.com/terrielsimmons" target="_blank" rel="noopener">Terrie Simmons-Ehrhardt</a>,
-				licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.
-				Modified by <a href="https://github.com/deka27" target="_blank" rel="noopener">Kaustav</a>.
-			</p>
-			<button id="credit-close" class="hero-credit__close" type="button" aria-label="Dismiss">×</button>
-		</div>
-	</div>
 </section>
 
 <style>
@@ -65,9 +43,9 @@ import BrainScene from './BrainScene.astro';
 		overflow: hidden;
 		isolation: isolate;
 		background:
-			radial-gradient(54% 64% at 70% 42%, rgba(var(--crimson-hi), 0.5) 0%, rgba(var(--crimson-hi), 0) 62%),
-			radial-gradient(120% 130% at 78% 18%, var(--crimson-deep-1) 0%, var(--crimson-deep-2) 44%, var(--crimson-deep-3) 100%),
-			var(--crimson-deep-3);
+			radial-gradient(58% 68% at 70% 38%, rgba(var(--brand-hi), 0.42) 0%, rgba(var(--brand-hi), 0) 60%),
+			radial-gradient(130% 130% at 80% 16%, var(--brand-deep-1) 0%, var(--brand-deep-2) 46%, var(--brand-deep-3) 100%),
+			var(--brand-deep-3);
 	}
 
 	.hero-field {
@@ -86,9 +64,9 @@ import BrainScene from './BrainScene.astro';
 		z-index: -1;
 		background: linear-gradient(
 			to top right,
-			rgba(20, 2, 3, 0.82) 0%,
-			rgba(20, 2, 3, 0.34) 36%,
-			rgba(20, 2, 3, 0) 64%
+			rgba(3, 14, 28, 0.84) 0%,
+			rgba(3, 14, 28, 0.34) 38%,
+			rgba(3, 14, 28, 0) 66%
 		);
 		pointer-events: none;
 	}
@@ -109,15 +87,15 @@ import BrainScene from './BrainScene.astro';
 		font-size: var(--text-sm);
 		font-weight: 500;
 		letter-spacing: 0.01em;
-		color: rgba(255, 228, 224, 0.86);
+		color: rgba(222, 240, 245, 0.86);
 		margin: 0 0 1.4rem;
 	}
 	.hero-meta__dot {
 		width: 8px;
 		height: 8px;
 		border-radius: 50%;
-		background: var(--glow);
-		box-shadow: 0 0 12px 2px rgba(255, 90, 82, 0.8);
+		background: var(--signal);
+		box-shadow: 0 0 12px 2px rgba(58, 215, 207, 0.8);
 		animation: node-pulse 2.6s var(--ease-out) infinite;
 	}
 	@keyframes node-pulse {
@@ -147,7 +125,7 @@ import BrainScene from './BrainScene.astro';
 	.hero-tagline {
 		font-size: clamp(1.15rem, 0.95rem + 0.9vw, 1.7rem);
 		line-height: 1.3;
-		color: rgba(255, 235, 232, 0.92);
+		color: rgba(226, 240, 245, 0.92);
 		font-weight: 400;
 		margin: 0 0 2.2rem;
 		max-width: 22ch;
@@ -161,12 +139,12 @@ import BrainScene from './BrainScene.astro';
 	}
 	.hero-btn-primary {
 		background: #fff;
-		color: rgb(var(--crimson));
+		color: rgb(var(--brand));
 		font-weight: 700;
 	}
 	.hero-btn-primary:hover {
 		background: #fff;
-		color: rgb(var(--crimson-dark));
+		color: rgb(var(--brand-dark));
 		transform: translateY(-2px);
 		box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
 	}
@@ -183,7 +161,7 @@ import BrainScene from './BrainScene.astro';
 		color: #fff;
 	}
 
-	/* The global focus ring is crimson; invisible on this deep-crimson ground. Use white here. */
+	/* The global focus ring is brand-blue; invisible on this deep ground. Use white here. */
 	.hero a:focus-visible,
 	.hero .btn:focus-visible,
 	.hero button:focus-visible {
@@ -200,7 +178,7 @@ import BrainScene from './BrainScene.astro';
 		flex-direction: column;
 		align-items: center;
 		gap: 0.6rem;
-		color: rgba(255, 228, 224, 0.7);
+		color: rgba(222, 240, 245, 0.7);
 		text-decoration: none;
 		font-family: var(--font-mono);
 		font-size: 0.7rem;
@@ -213,7 +191,7 @@ import BrainScene from './BrainScene.astro';
 	.scroll-cue__line {
 		width: 1px;
 		height: 2.6rem;
-		background: linear-gradient(to bottom, transparent, rgba(255, 228, 224, 0.7));
+		background: linear-gradient(to bottom, transparent, rgba(222, 240, 245, 0.7));
 		position: relative;
 		overflow: hidden;
 	}
@@ -235,108 +213,6 @@ import BrainScene from './BrainScene.astro';
 		}
 	}
 
-	/* Image credit button + toast (bottom-right) */
-	.hero-credit {
-		position: absolute;
-		right: clamp(1rem, 3vw, 2rem);
-		bottom: clamp(1rem, 3vw, 2rem);
-		z-index: var(--z-base);
-	}
-	.hero-credit__btn {
-		position: relative;
-		width: 30px;
-		height: 30px;
-		border-radius: 50%;
-		display: grid;
-		place-items: center;
-		font-family: var(--font-mono);
-		font-size: 0.85rem;
-		font-style: italic;
-		color: rgba(255, 235, 232, 0.8);
-		background: rgba(255, 255, 255, 0.06);
-		border: 1px solid rgba(255, 235, 232, 0.3);
-		cursor: pointer;
-		transition:
-			background-color 0.2s var(--ease-out),
-			color 0.2s var(--ease-out),
-			border-color 0.2s var(--ease-out);
-	}
-	/* Expand the tap target to 44px without enlarging the visible dot */
-	.hero-credit__btn::before {
-		content: '';
-		position: absolute;
-		inset: -7px;
-		border-radius: 50%;
-	}
-	.hero-credit__btn:hover {
-		color: #fff;
-		border-color: rgba(255, 235, 232, 0.7);
-		background: rgba(255, 255, 255, 0.12);
-	}
-	.hero-credit__toast {
-		position: absolute;
-		right: 0;
-		bottom: calc(100% + 0.6rem);
-		width: max-content;
-		max-width: min(20rem, 70vw);
-		display: flex;
-		align-items: flex-start;
-		gap: 0.6rem;
-		padding: 0.8rem 0.9rem;
-		background: rgba(28, 4, 5, 0.92);
-		border: 1px solid rgba(255, 120, 110, 0.3);
-		border-radius: var(--radius);
-		box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
-		backdrop-filter: blur(8px);
-		opacity: 0;
-		transform: translateY(6px);
-		transition:
-			opacity 0.22s var(--ease-out),
-			transform 0.22s var(--ease-out);
-	}
-	.hero-credit__toast[hidden] {
-		display: none;
-	}
-	.hero-credit__toast.show {
-		opacity: 1;
-		transform: translateY(0);
-	}
-	.hero-credit__toast p {
-		margin: 0;
-		font-size: 0.82rem;
-		line-height: 1.5;
-		color: rgba(255, 235, 232, 0.9);
-	}
-	.hero-credit__toast a {
-		color: #fff;
-		text-decoration: underline;
-		text-underline-offset: 2px;
-	}
-	.hero-credit__close {
-		position: relative;
-		flex: none;
-		display: grid;
-		place-items: center;
-		width: 24px;
-		height: 24px;
-		margin: -4px -4px 0 0;
-		background: none;
-		border: 0;
-		color: rgba(255, 235, 232, 0.7);
-		font-size: 1.1rem;
-		line-height: 1;
-		cursor: pointer;
-		padding: 0;
-	}
-	.hero-credit__close::before {
-		content: '';
-		position: absolute;
-		inset: -10px;
-	}
-	.hero-credit__close:hover {
-		color: #fff;
-	}
-
 	@media (max-width: 600px) {
 		.hero-content {
 			max-width: 100%;
@@ -350,235 +226,266 @@ import BrainScene from './BrainScene.astro';
 		.scroll-cue__line::after {
 			animation: none;
 		}
-		.hero-credit__toast {
-			transition: none;
-		}
 	}
 </style>
 
 <script>
-	type FieldNode = { x: number; y: number; vx: number; vy: number; r: number; z: number; bright: boolean };
-	type Pulse = { a: number; b: number; t: number; speed: number };
+	// Hero brain — the actual brain.svg node-graph artwork (ringed nodes + connector bars),
+	// drawn from its real path, with an EEG trace feeding in from the left. A signal charges
+	// along the EEG, enters at the far-left node, then ripples OUTWARD through the real edges,
+	// lighting each node + bar as the wavefront reaches it, then rests and repeats — the exact
+	// same waveform every cycle. Pure 2D canvas; paused offscreen; static under reduced motion.
 
-	const canvas = document.getElementById('synapse-field') as HTMLCanvasElement | null;
+	// Node centres [x, y, r] and edges, both extracted from src/assets/brain.svg (512×512 space).
+	const NODES: [number, number, number][] = [
+		[144.7, 46.4, 7.8], [245.5, 46.2, 7.7], [63.2, 96.2, 7.7], [324.8, 96.7, 7.7],
+		[244.1, 117.3, 18.8], [153.2, 127.7, 20.9], [307.4, 170.7, 9.7], [379.8, 172.1, 7.8],
+		[19.7, 174, 7.7], [84.5, 188.6, 14.4], [230.7, 203.4, 24.3], [148.9, 203.5, 14.2],
+		[362, 243.3, 7.7], [40.5, 247.7, 7.7], [290.8, 250.5, 7.7], [100.5, 263.3, 7.7],
+		[186.8, 281, 14.1], [250.7, 313.5, 7.7], [116.2, 353.2, 7.7],
+	];
+	const EDGES: [number, number][] = [
+		[0, 1], [0, 2], [0, 5], [1, 3], [1, 4], [2, 5], [2, 8], [3, 4], [3, 7], [4, 5], [4, 6],
+		[5, 9], [5, 10], [6, 7], [6, 10], [6, 12], [7, 12], [8, 9], [8, 13], [9, 11], [9, 15],
+		[10, 11], [10, 14], [10, 16], [11, 15], [12, 14], [13, 15], [14, 17], [15, 16], [15, 18],
+		[16, 17], [16, 18],
+	];
+	const ENTRY = 8;        // far-left node — the EEG connects here
+
+	// Brain artwork bbox in 512-space — used to scale/place into the canvas. (The EEG sweep is
+	// positioned in screen space relative to the entry node, so it isn't part of this box.)
+	const BB = { minX: 2, minY: 28, maxX: 402, maxY: 374 };
+
+	const canvas = document.getElementById('brain-field') as HTMLCanvasElement | null;
 
 	if (canvas) {
 		const ctx = canvas.getContext('2d', { alpha: true })!;
 		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		const fine = window.matchMedia('(pointer: fine)').matches;
+		const pathStr = canvas.dataset.path ?? '';
+		const path = pathStr ? new Path2D(pathStr) : null;
 
-		let w = 0;
-		let h = 0;
-		let dpr = 1;
-		let frame = 0;
-		let raf = 0;
-		let running = false;
+		let w = 0, h = 0, dpr = 1, raf = 0, running = false;
+		let sc = 1, ox = 0, oy = 0; // 512-space → canvas transform
+		// EEG sweep geometry (screen space), set in fit(): a pulse travels eegStartX → entry node.
+		let eegStartX = 0, eegEndX = 0, eegBaseY = 0, eegAmp = 0, eegCycles = 0;
 
-		let nodes: FieldNode[] = [];
-		let pulses: Pulse[] = [];
-		const LINK_DIST = 150;
-		const PROBE_DIST = 190;
-		const PARALLAX = 12;
-		const pointer = { x: -9999, y: -9999, active: false };
-		const par = { x: 0, y: 0, tx: 0, ty: 0 };
+		// Adjacency + BFS depth from the entry node (drives the outward ripple).
+		const adj: number[][] = NODES.map(() => []);
+		for (const [a, b] of EDGES) { adj[a].push(b); adj[b].push(a); }
+		const depth: number[] = NODES.map(() => Infinity);
+		depth[ENTRY] = 0;
+		const q = [ENTRY];
+		while (q.length) { const u = q.shift()!; for (const v of adj[u]) if (depth[v] === Infinity) { depth[v] = depth[u] + 1; q.push(v); } }
+		const maxDepth = Math.max(...depth.filter((d) => isFinite(d)));
 
-		const px = (n: FieldNode) => n.x + par.x * n.z;
-		const py = (n: FieldNode) => n.y + par.y * n.z;
+		const TX = (x: number) => ox + x * sc;
+		const TY = (y: number) => oy + y * sc;
 
-		function build() {
+		function fit() {
 			const rect = canvas!.getBoundingClientRect();
-			w = rect.width;
-			h = rect.height;
+			w = rect.width; h = rect.height;
 			dpr = Math.min(window.devicePixelRatio || 1, 2);
 			canvas!.width = Math.round(w * dpr);
 			canvas!.height = Math.round(h * dpr);
 			ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-			const count = Math.min(72, Math.round((w * h) / 20000));
-			nodes = Array.from({ length: count }, () => ({
-				x: Math.random() * w,
-				y: Math.random() * h,
-				vx: (Math.random() - 0.5) * 0.16,
-				vy: (Math.random() - 0.5) * 0.16,
-				r: Math.random() * 1.6 + 0.8,
-				z: 0.4 + Math.random() * 0.6,
-				bright: Math.random() < 0.16,
-			}));
-			pulses = [];
-		}
-
-		function spawnPulse() {
-			if (pulses.length >= 3) return;
-			const ai = Math.floor(Math.random() * nodes.length);
-			const a = nodes[ai];
-			const near: number[] = [];
-			for (let j = 0; j < nodes.length; j++) {
-				if (j === ai) continue;
-				if (Math.hypot(a.x - nodes[j].x, a.y - nodes[j].y) < LINK_DIST) near.push(j);
+			const bw = BB.maxX - BB.minX, bh = BB.maxY - BB.minY;
+			const narrow = w < 760;
+			if (narrow) {
+				sc = Math.min((w * 0.96) / bw, (h * 0.5) / bh);
+				ox = w * 0.5 - (BB.minX + bw / 2) * sc;
+				oy = h * 0.32 - (BB.minY + bh / 2) * sc;
+			} else {
+				// Smaller brain, anchored to the right: keep the entry node ~62% across and the
+				// right edge inside the margin, so the EEG tail never runs behind the left-side text.
+				const bodyW = BB.maxX - NODES[ENTRY][0];
+				const entryX = w * 0.575;
+				sc = Math.min((h * 0.6) / bh, (w * 0.95 - entryX) / bodyW);
+				ox = entryX - NODES[ENTRY][0] * sc;
+				oy = h * 0.47 - (BB.minY + bh / 2) * sc;
 			}
-			if (!near.length) return;
-			const bi = near[Math.floor(Math.random() * near.length)];
-			pulses.push({ a: ai, b: bi, t: 0, speed: 0.012 + Math.random() * 0.012 });
+			// EEG sweep: from the gap left of the brain (clear of the text) into the entry node.
+			eegEndX = TX(NODES[ENTRY][0]);
+			eegBaseY = TY(NODES[ENTRY][1]);
+			const minStart = narrow ? w * 0.05 : w * 0.42; // don't start left of this (clears text)
+			eegStartX = Math.max(minStart, eegEndX - w * 0.3);
+			eegAmp = Math.min(26, (eegEndX - eegStartX) * 0.07);
+			eegCycles = (eegEndX - eegStartX) / 80; // ~80px wavelength → long, gentle
 		}
 
-		function draw() {
+		// --- EEG tail waveform: a clean spindle burst — flat at the ends, a tight oscillation
+		//     that swells then fades (hann envelope), like the trace on the lab logo. Fixed, so
+		//     the identical spindle draws every cycle. Authored in 512-space. ---
+		function eegPoint(u: number) {
+			const x = eegStartX + (eegEndX - eegStartX) * u;
+			// Spindle envelope: flat at the far (left) end, swells in the middle, settles into the node.
+			const env = Math.sin(Math.PI * Math.pow(u, 0.9)) ** 2;
+			const w1 = eegCycles * 6.283;
+			const osc = Math.sin(u * w1 + 0.4) + 0.22 * Math.sin(u * w1 * 2 + 1.7);
+			return { x, y: eegBaseY + osc * env * eegAmp };
+		}
+
+		// --- Animation state machine: charge (EEG) → ripple (brain) → rest → repeat. ---
+		let phase: 'charge' | 'ripple' | 'rest' = 'charge';
+		let chargeT = 0, wf = 0, rest = 0, entryFlash = 0;
+		const CHARGE_SPD = 0.011, WF_SPD = 0.026, REST_FRAMES = 80;
+		const pulse = (x: number, sigma: number) => Math.exp(-(x * x) / (2 * sigma * sigma));
+
+		function draw(staticFrame = false) {
 			ctx.clearRect(0, 0, w, h);
-			for (let i = 0; i < nodes.length; i++) {
-				const a = nodes[i];
-				for (let j = i + 1; j < nodes.length; j++) {
-					const b = nodes[j];
-					const dist = Math.hypot(a.x - b.x, a.y - b.y);
-					if (dist < LINK_DIST) {
-						const t = 1 - dist / LINK_DIST;
-						const depth = Math.max(a.z, b.z);
-						ctx.strokeStyle = `rgba(255, 150, 140, ${t * (0.12 + depth * 0.14)})`;
-						ctx.lineWidth = t * depth;
-						ctx.beginPath();
-						ctx.moveTo(px(a), py(a));
-						ctx.lineTo(px(b), py(b));
-						ctx.stroke();
+			ctx.lineCap = 'round';
+			ctx.lineJoin = 'round';
+			const wfPos = staticFrame ? maxDepth * 0.5 : wf;
+
+			// Whole-brain "breathing" glow — the network lifts gently as the wave passes through.
+			const energy = phase === 'ripple' && !staticFrame ? pulse(wfPos - maxDepth * 0.5, maxDepth * 0.55) : (staticFrame ? 0.4 : 0);
+
+			// Static artwork — the real brain.svg path (rings + bars), recoloured.
+			if (path) {
+				ctx.save();
+				ctx.transform(sc, 0, 0, sc, ox, oy);
+				ctx.fillStyle = `rgba(102, 200, 212, ${0.46 + energy * 0.2})`;
+				ctx.fill(path, 'evenodd');
+				ctx.restore();
+			}
+
+			// EEG — like the footer sweep: a bright pulse (head + long fading tail + leading dot)
+			// enters from the left and travels into the brain's entry node, firing the ripple on
+			// arrival. Nothing persists between sweeps — only the moving pulse is drawn.
+			{
+				const headU = staticFrame ? 1 : (phase === 'charge' ? chargeT : 0);
+				if (headU > 0.001) {
+					ctx.save();
+					ctx.globalCompositeOperation = 'lighter';
+					ctx.shadowColor = 'rgba(58, 215, 207, 0.9)';
+					ctx.shadowBlur = 8;
+					const TRAIL = 0.9; // long footer-style tail — most of the wave stays visible
+					const from = Math.max(0, headU - TRAIL);
+					let prev = eegPoint(from);
+					for (let u = from + 0.015; u <= headU + 0.0001; u += 0.015) {
+						const p = eegPoint(u);
+						const a = (u - from) / (headU - from || 1); // 0 at tail → 1 at head
+						ctx.strokeStyle = `rgba(150, 245, 238, ${a * 0.9})`;
+						ctx.lineWidth = Math.max(1, (0.6 + a * 1.9) * sc);
+						ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+						prev = p;
 					}
+					// leading cursor dot (the footer's bright head)
+					const hp = eegPoint(Math.min(1, headU));
+					ctx.shadowBlur = 14;
+					ctx.fillStyle = 'rgba(232, 255, 251, 0.98)';
+					ctx.beginPath(); ctx.arc(hp.x, hp.y, Math.max(1.6, 2.2 * sc), 0, 6.283); ctx.fill();
+					ctx.restore();
 				}
 			}
-			if (pointer.active) {
-				for (const n of nodes) {
-					const d = Math.hypot(px(n) - pointer.x, py(n) - pointer.y);
-					if (d < PROBE_DIST) {
-						const t = 1 - d / PROBE_DIST;
-						ctx.strokeStyle = `rgba(255, 90, 82, ${t * 0.4})`;
-						ctx.lineWidth = t * 1.1;
-						ctx.beginPath();
-						ctx.moveTo(px(n), py(n));
-						ctx.lineTo(pointer.x, pointer.y);
-						ctx.stroke();
+
+			// Edges — energy flows along each wire: a faint brightening as the wavefront nears,
+			// plus a bright comet head + fading tail travelling from the shallower node to the
+			// deeper one (so the signal visibly runs through the wires, not just blinks on).
+			const charging = phase === 'charge' && !staticFrame;
+			for (const [a, b] of EDGES) {
+				const da = depth[a], db = depth[b];
+				const near = charging ? 0 : pulse(wfPos - Math.max(da, db), 1.0);
+				const p = charging ? -1 : wfPos - Math.min(da, db); // travel param, shallow → deep
+				const flowing = da !== db && p > -0.15 && p < 1.15;
+				if (near <= 0.03 && !flowing) continue;
+				const ax = TX(NODES[a][0]), ay = TY(NODES[a][1]);
+				const bx = TX(NODES[b][0]), by = TY(NODES[b][1]);
+				ctx.save();
+				ctx.globalCompositeOperation = 'lighter';
+				if (near > 0.03) {
+					ctx.shadowColor = 'rgba(58, 215, 207, 0.6)';
+					ctx.shadowBlur = 5;
+					ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by);
+					ctx.strokeStyle = `rgba(110, 232, 226, ${near * 0.5})`;
+					ctx.lineWidth = Math.max(1.4, (1.6 + near * 1.4) * sc);
+					ctx.stroke();
+				}
+				if (flowing) {
+					const fwd = da < db;
+					const sx = fwd ? ax : bx, sy = fwd ? ay : by;
+					const dx = (fwd ? bx : ax) - sx, dy = (fwd ? by : ay) - sy;
+					ctx.shadowColor = 'rgba(58, 215, 207, 0.95)';
+					ctx.shadowBlur = 10;
+					const SEG = 0.07, TAIL = 7;
+					for (let s = 0; s < TAIL; s++) {
+						let f1 = p - s * SEG, f0 = f1 - SEG;
+						if (f1 <= 0 || f0 >= 1) continue;
+						f0 = Math.max(0, f0); f1 = Math.min(1, f1);
+						const a2 = 1 - s / TAIL;
+						ctx.strokeStyle = `rgba(${s === 0 ? '230, 255, 251' : '150, 245, 238'}, ${a2 * 0.9})`;
+						ctx.lineWidth = Math.max(1.4, (1.4 + a2 * 2.4) * sc);
+						ctx.beginPath(); ctx.moveTo(sx + dx * f0, sy + dy * f0); ctx.lineTo(sx + dx * f1, sy + dy * f1); ctx.stroke();
 					}
 				}
+				ctx.restore();
 			}
-			for (const p of pulses) {
-				const a = nodes[p.a];
-				const b = nodes[p.b];
-				const x = px(a) + (px(b) - px(a)) * p.t;
-				const y = py(a) + (py(b) - py(a)) * p.t;
-				const fade = Math.sin(p.t * Math.PI);
-				ctx.fillStyle = `rgba(255, 134, 120, ${fade})`;
-				ctx.shadowColor = 'rgba(255, 90, 82, 0.95)';
-				ctx.shadowBlur = 12 * fade;
-				ctx.beginPath();
-				ctx.arc(x, y, 1.8, 0, Math.PI * 2);
-				ctx.fill();
-			}
-			ctx.shadowBlur = 0;
-			for (const n of nodes) {
-				const x = px(n);
-				const y = py(n);
-				const size = n.r * (0.55 + n.z * 0.85);
-				ctx.fillStyle = n.bright
-					? 'rgba(255, 110, 100, 0.85)'
-					: `rgba(255, 224, 219, ${0.28 + n.z * 0.34})`;
-				ctx.beginPath();
-				ctx.arc(x, y, size, 0, Math.PI * 2);
-				ctx.fill();
+
+			// Nodes — a flash (glow + bright ring + core) plus a soft pulse-ring that expands
+			// outward as the wavefront passes through.
+			for (let i = 0; i < NODES.length; i++) {
+				const q = charging ? -99 : wfPos - depth[i];
+				let act = charging ? 0 : pulse(q, 0.8);
+				if (i === ENTRY) act = Math.max(act, staticFrame ? 0.5 : entryFlash);
+				const expanding = !charging && q > 0 && q < 1.4;
+				if (act <= 0.04 && !expanding) continue;
+				const x = TX(NODES[i][0]), y = TY(NODES[i][1]), r = Math.max(3, NODES[i][2] * sc);
+				ctx.save();
+				ctx.globalCompositeOperation = 'lighter';
+				if (expanding) {
+					const e = q / 1.4;
+					ctx.strokeStyle = `rgba(120, 235, 228, ${(1 - e) * 0.32})`;
+					ctx.lineWidth = Math.max(1, 1.5 * sc);
+					ctx.beginPath(); ctx.arc(x, y, r * (1 + e * 1.8), 0, 6.283); ctx.stroke();
+				}
+				if (act > 0.04) {
+					ctx.shadowColor = 'rgba(58, 215, 207, 0.95)';
+					ctx.shadowBlur = 24 * act;
+					ctx.fillStyle = `rgba(70, 220, 210, ${act * 0.4})`;
+					ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill();
+					ctx.strokeStyle = `rgba(205, 253, 247, ${act * 0.95})`;
+					ctx.lineWidth = Math.max(1.5, 2.4 * sc);
+					ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.stroke();
+					ctx.shadowBlur = 14 * act;
+					ctx.fillStyle = `rgba(230, 255, 251, ${act * 0.9})`;
+					ctx.beginPath(); ctx.arc(x, y, Math.max(1.6, r * 0.45), 0, 6.283); ctx.fill();
+				}
+				ctx.restore();
 			}
 		}
 
 		function step() {
-			frame++;
-			par.x += (par.tx - par.x) * 0.05;
-			par.y += (par.ty - par.y) * 0.05;
-			for (const n of nodes) {
-				n.x += n.vx;
-				n.y += n.vy;
-				if (n.x < -20) n.x = w + 20;
-				if (n.x > w + 20) n.x = -20;
-				if (n.y < -20) n.y = h + 20;
-				if (n.y > h + 20) n.y = -20;
+			if (phase === 'charge') {
+				chargeT += CHARGE_SPD;
+				if (chargeT >= 1) { chargeT = 1; phase = 'ripple'; wf = 0; entryFlash = 1; }
+			} else if (phase === 'ripple') {
+				wf += WF_SPD;
+				entryFlash = Math.max(0, entryFlash - 0.02);
+				if (wf > maxDepth + 2) { phase = 'rest'; rest = REST_FRAMES; }
+			} else {
+				if (--rest <= 0) { phase = 'charge'; chargeT = 0; }
 			}
-			for (let i = pulses.length - 1; i >= 0; i--) {
-				pulses[i].t += pulses[i].speed;
-				if (pulses[i].t >= 1) pulses.splice(i, 1);
-			}
-			if (frame % 60 === 0) spawnPulse();
 			draw();
 			raf = requestAnimationFrame(step);
 		}
 
-		function start() {
-			if (running || reduce) return;
-			running = true;
-			raf = requestAnimationFrame(step);
-		}
-		function stop() {
-			running = false;
-			cancelAnimationFrame(raf);
-		}
-
-		if (fine && !reduce) {
-			window.addEventListener(
-				'pointermove',
-				(e) => {
-					const rect = canvas!.getBoundingClientRect();
-					pointer.x = e.clientX - rect.left;
-					pointer.y = e.clientY - rect.top;
-					pointer.active = pointer.x >= 0 && pointer.x <= w && pointer.y >= 0 && pointer.y <= h;
-					par.tx = (pointer.x / w - 0.5) * -2 * PARALLAX;
-					par.ty = (pointer.y / h - 0.5) * -2 * PARALLAX;
-				},
-				{ passive: true },
-			);
-			window.addEventListener('pointerleave', () => {
-				pointer.active = false;
-				par.tx = 0;
-				par.ty = 0;
-			});
-		}
+		function start() { if (!running && !reduce) { running = true; raf = requestAnimationFrame(step); } }
+		function stop() { running = false; cancelAnimationFrame(raf); }
 
 		let resizeTimer = 0;
 		window.addEventListener('resize', () => {
 			clearTimeout(resizeTimer);
-			resizeTimer = window.setTimeout(() => {
-				build();
-				draw();
-			}, 150);
+			resizeTimer = window.setTimeout(() => { fit(); draw(reduce); }, 160);
 		});
 
-		const io = new IntersectionObserver(
-			(entries) => {
-				for (const entry of entries) {
-					if (entry.isIntersecting) start();
-					else stop();
-				}
-			},
-			{ threshold: 0 },
-		);
-
-		build();
-		draw();
-		if (!reduce) io.observe(canvas);
-	}
-</script>
-
-<script>
-	// Image-credit toast toggle.
-	const cBtn = document.getElementById('credit-btn');
-	const cToast = document.getElementById('credit-toast');
-	const cClose = document.getElementById('credit-close');
-	if (cBtn && cToast) {
-		let hideTimer = 0;
-		const open = () => {
-			cToast.hidden = false;
-			requestAnimationFrame(() => cToast.classList.add('show'));
-			cBtn.setAttribute('aria-expanded', 'true');
-			clearTimeout(hideTimer);
-			hideTimer = window.setTimeout(close, 8000);
-		};
-		const close = () => {
-			clearTimeout(hideTimer);
-			cToast.classList.remove('show');
-			cBtn.setAttribute('aria-expanded', 'false');
-			window.setTimeout(() => { if (!cToast.classList.contains('show')) cToast.hidden = true; }, 240);
-		};
-		cBtn.addEventListener('click', () => (cToast.classList.contains('show') ? close() : open()));
-		cClose?.addEventListener('click', close);
-		document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && cToast.classList.contains('show')) close(); });
+		fit();
+		if (reduce) {
+			draw(true);
+		} else {
+			draw();
+			new IntersectionObserver(
+				(entries) => entries.forEach((e) => (e.isIntersecting ? start() : stop())),
+				{ threshold: 0 },
+			).observe(canvas);
+		}
 	}
 </script>

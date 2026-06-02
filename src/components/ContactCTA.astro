@@ -27,7 +27,7 @@ import { SITE } from '../consts';
 <style>
 	.contact-band {
 		scroll-margin-top: calc(var(--nav-height) + var(--space-sm));
-		background: radial-gradient(130% 140% at 85% 10%, var(--crimson-contact) 0%, var(--crimson-deep-1) 45%, var(--crimson-deep-2) 100%);
+		background: radial-gradient(130% 140% at 85% 10%, var(--brand-contact) 0%, var(--brand-deep-1) 45%, var(--brand-deep-2) 100%);
 		color: #fff;
 		overflow: hidden;
 	}
@@ -44,15 +44,15 @@ import { SITE } from '../consts';
 		gap: 0.55rem;
 		font-family: var(--font-mono);
 		font-size: var(--text-sm);
-		color: rgba(255, 235, 232, 0.85);
+		color: rgba(224, 240, 245, 0.85);
 		margin: 0 0 1rem;
 	}
 	.contact-kicker .dot {
 		width: 7px;
 		height: 7px;
 		border-radius: 50%;
-		background: var(--glow-warm);
-		box-shadow: 0 0 10px 1px rgba(255, 122, 114, 0.8);
+		background: var(--signal-2);
+		box-shadow: 0 0 10px 1px rgba(58, 215, 207, 0.85);
 	}
 	.contact-title {
 		color: #fff;
@@ -63,7 +63,7 @@ import { SITE } from '../consts';
 		max-width: 18ch;
 	}
 	.contact-sub {
-		color: rgba(255, 240, 238, 0.86);
+		color: rgba(226, 240, 245, 0.86);
 		font-size: 1.08rem;
 		max-width: 48ch;
 		margin: 0;
@@ -77,12 +77,12 @@ import { SITE } from '../consts';
 	}
 	.contact-btn {
 		background: #fff;
-		color: rgb(var(--crimson));
+		color: rgb(var(--brand));
 		font-weight: 700;
 	}
 	.contact-btn:hover {
 		background: #fff;
-		color: rgb(var(--crimson-dark));
+		color: rgb(var(--brand-dark));
 		transform: translateY(-2px);
 		box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
 	}
@@ -102,7 +102,7 @@ import { SITE } from '../consts';
 		margin: 0;
 		font-family: var(--font-mono);
 		font-size: var(--text-xs);
-		color: rgba(255, 240, 238, 0.6);
+		color: rgba(226, 240, 245, 0.6);
 	}
 
 	@media (max-width: 760px) {

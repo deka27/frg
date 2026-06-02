@@ -1,20 +1,13 @@
 ---
 import { getCollection } from 'astro:content';
-import Section from './Section.astro';
 import ProjectCard from './ProjectCard.astro';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 ---
 
-<Section
-	id="projects"
-	title="Research directions"
-	intro="The questions and methods currently active in the lab."
->
-	<div class="projects">
-		{projects.map((project, i) => <ProjectCard project={project} index={i} />)}
-	</div>
-</Section>
+<div class="projects">
+	{projects.map((project, i) => <ProjectCard project={project} index={i} />)}
+</div>
 
 <style>
 	.projects {

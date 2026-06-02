@@ -1,6 +1,5 @@
 ---
 import { getCollection } from 'astro:content';
-import Section from './Section.astro';
 import TeamCard from './TeamCard.astro';
 
 const members = await getCollection('team');
@@ -27,7 +26,7 @@ const grouped = groupOrder
 	.filter((group) => group.people.length > 0);
 ---
 
-<Section id="team" title="The team" intro="The people behind the research." alt>
+<div class="team-roster">
 	{
 		grouped.map((group) => (
 			<div class="team-group">
@@ -48,7 +47,7 @@ const grouped = groupOrder
 			</div>
 		))
 	}
-</Section>
+</div>
 
 <style>
 	.team-group {

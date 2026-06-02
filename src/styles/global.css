@@ -1,46 +1,47 @@
 /*
   FRG — Ferradal Research Group
   Design system: tokens, base type, utilities.
-  Identity: a precise neuroimaging-instrument feel. IU Crimson (#990000) is the
-  primary signal color on a light, readable ground; a deep-crimson hero carries
-  the generative connectivity motif.
+  Identity: a precise neuroimaging-instrument feel, drawn from the lab logo — a brain
+  crossed by an EEG trace in a blue→teal gradient. An ocean blue (#0a6299) is the
+  primary signal color on a light, cool ground; a deep navy→teal hero carries the
+  generative connectivity motif.
   Type: Bricolage Grotesque (display) · Hanken Grotesk (body/UI) · JetBrains Mono (data).
 */
 
 :root {
-	/* ---- Brand: IU Crimson ramp (RGB triplets so rgb()/rgba() compositing works) ---- */
-	--crimson: 153, 0, 0; /* #990000 — primary signal */
-	--crimson-dark: 120, 0, 0; /* #780000 — hover / active */
+	/* ---- Brand: logo blue→teal ramp (RGB triplets so rgb()/rgba() compositing works) ---- */
+	--brand: 10, 98, 153; /* #0a6299 — primary signal (ocean blue), ~6.4:1 on white */
+	--brand-dark: 8, 74, 120; /* #084a78 — hover / active */
 
-	/* Deep-crimson grounds for the "imaging-viewer" moments (hero / contact / footer).
+	/* Deep navy→teal grounds for the "imaging-viewer" moments (hero / contact / footer).
 	   Change a mood here, not in three component files. */
-	--crimson-deep-1: #5a070a; /* ramp top */
-	--crimson-deep-2: #420507; /* ramp mid */
-	--crimson-deep-3: #2c0405; /* ramp base / deepest */
-	--crimson-contact: #7a0306; /* contact band peak */
-	--crimson-footer: #160304; /* footer base */
-	--crimson-hi: 150, 14, 18; /* hero radial highlight (used with alpha) */
+	--brand-deep-1: #0a3a6b; /* ramp top — deep ocean blue */
+	--brand-deep-2: #082a52; /* ramp mid — navy */
+	--brand-deep-3: #041a33; /* ramp base / deepest navy */
+	--brand-contact: #0c6f97; /* contact band peak — luminous teal-blue */
+	--brand-footer: #04101f; /* footer base — near-black navy */
+	--brand-hi: 28, 150, 168; /* hero radial highlight — teal (used with alpha) */
 
-	/* Connectivity / signal glow accents */
-	--glow: #ff5a52;
-	--glow-warm: #ff7a72;
+	/* Connectivity / signal accents (cyan-teal — echoes the logo's bright EEG trace) */
+	--signal: #3ad7cf; /* bright cyan-teal */
+	--signal-2: #7df0e7; /* lighter cyan */
 
 	/* ---- Semantic color ---- */
-	--accent: rgb(var(--crimson));
-	--accent-dark: rgb(var(--crimson-dark));
+	--accent: rgb(var(--brand));
+	--accent-dark: rgb(var(--brand-dark));
 
-	/* ---- Surfaces (light, faintly warm toward the brand hue) ---- */
+	/* ---- Surfaces (light, faintly cool toward the brand hue) ---- */
 	--bg: #ffffff;
-	--bg-alt: rgb(248, 246, 245); /* alternating section ground */
+	--bg-alt: rgb(243, 247, 250); /* alternating section ground — faint cool blue-gray */
 	--surface: #ffffff;
-	--surface-sunken: rgb(250, 248, 247);
+	--surface-sunken: rgb(246, 249, 251);
 
-	/* ---- Warm near-black ink ramp ---- */
-	--ink: 23, 19, 19; /* #171313 — headings */
-	--text: 41, 36, 36; /* #292424 — body (~13:1 on white) */
-	--text-muted: 92, 84, 84; /* #5C5454 — meta (~6:1 on white) */
-	--border: 228, 223, 221; /* #E4DFDD — hairlines */
-	--border-strong: 209, 202, 200; /* #D1CAC8 */
+	/* ---- Cool near-black ink ramp (slate / blue-black) ---- */
+	--ink: 15, 26, 38; /* #0f1a26 — headings (~14:1 on white) */
+	--text: 31, 43, 56; /* #1f2b38 — body (~12:1 on white) */
+	--text-muted: 84, 98, 112; /* #546270 — meta (~6.3:1 on white) */
+	--border: 223, 230, 236; /* #DFE6EC — hairlines */
+	--border-strong: 200, 211, 219; /* #C8D3DB */
 
 	/* ---- Type families (cssVariable targets are set by astro.config fonts) ---- */
 	--font-display: 'Bricolage Grotesque', 'Hanken Grotesk', system-ui, sans-serif;
@@ -82,7 +83,7 @@
 	--shadow-md:
 		0 2px 6px rgba(var(--ink), 0.05), 0 10px 24px rgba(var(--ink), 0.07),
 		0 20px 40px rgba(var(--ink), 0.06);
-	--shadow-crimson: 0 14px 40px rgba(var(--crimson), 0.22);
+	--shadow-brand: 0 14px 40px rgba(var(--brand), 0.22);
 
 	/* ---- Motion ---- */
 	--ease-out: cubic-bezier(0.22, 1, 0.36, 1); /* ease-out-quint-ish */
@@ -226,7 +227,7 @@ hr {
 }
 
 ::selection {
-	background: rgba(var(--crimson), 0.18);
+	background: rgba(var(--brand), 0.18);
 	color: rgb(var(--ink));
 }
 
@@ -286,7 +287,7 @@ hr {
 	height: 7px;
 	border-radius: 50%;
 	background: var(--accent);
-	box-shadow: 0 0 0 4px rgba(var(--crimson), 0.12);
+	box-shadow: 0 0 0 4px rgba(var(--brand), 0.12);
 	flex: none;
 }
 .section-title {
@@ -339,13 +340,13 @@ hr {
 .btn-primary {
 	background: var(--accent);
 	color: #fff;
-	box-shadow: 0 1px 2px rgba(var(--crimson), 0.3);
+	box-shadow: 0 1px 2px rgba(var(--brand), 0.3);
 }
 .btn-primary:hover {
 	background: var(--accent-dark);
 	color: #fff;
 	transform: translateY(-1px);
-	box-shadow: var(--shadow-crimson);
+	box-shadow: var(--shadow-brand);
 }
 .btn-outline {
 	border-color: rgb(var(--border-strong));

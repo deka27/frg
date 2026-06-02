@@ -47,8 +47,8 @@ const socials = Object.entries(SITE.social)
 		<nav class="footer-col" aria-label="Explore">
 			<h2 class="footer-heading">Explore</h2>
 			<a href="/#about">About</a>
-			<a href="/#team">Team</a>
-			<a href="/#projects">Projects</a>
+			<a href="/team">Team</a>
+			<a href="/research">Research</a>
 			<a href="/publications">Publications</a>
 			<a href="/news">News</a>
 		</nav>
@@ -79,10 +79,10 @@ const socials = Object.entries(SITE.social)
 	.site-footer {
 		position: relative;
 		isolation: isolate;
-		background: var(--crimson-footer);
-		color: rgba(255, 240, 238, 0.78);
+		background: var(--brand-footer);
+		color: rgba(226, 240, 245, 0.78);
 	}
-	/* Building photo backdrop + crimson wash for brand + legibility */
+	/* Building photo backdrop + navy wash for brand + legibility */
 	.footer-bg {
 		position: absolute;
 		inset: 0;
@@ -97,12 +97,12 @@ const socials = Object.entries(SITE.social)
 		inset: 0;
 		z-index: 1;
 		background:
-			linear-gradient(to top, rgba(18, 2, 3, 0.97) 30%, rgba(26, 3, 5, 0.82) 70%, rgba(34, 5, 7, 0.66) 100%),
-			linear-gradient(125deg, rgba(120, 0, 0, 0.5), rgba(40, 4, 8, 0.15) 70%);
+			linear-gradient(to top, rgba(4, 14, 28, 0.97) 30%, rgba(6, 20, 38, 0.82) 70%, rgba(9, 26, 48, 0.66) 100%),
+			linear-gradient(125deg, rgba(12, 70, 120, 0.5), rgba(8, 30, 60, 0.15) 70%);
 	}
 
 	/* Analog "signal" centred on the contact↔footer seam. It's drawn in two passes (a
-	   solid dark-crimson underlay + an additive bright-coral glow) so the one trace reads
+	   solid dark-navy underlay + an additive bright-cyan glow) so the one trace reads
 	   on both a light section above (sub-pages) and the dark footer below. */
 	.footer-wave {
 		position: absolute;
@@ -163,7 +163,7 @@ const socials = Object.entries(SITE.social)
 		font-family: var(--font-mono);
 		font-size: var(--text-sm);
 		line-height: 1.7;
-		color: rgba(255, 240, 238, 0.62);
+		color: rgba(226, 240, 245, 0.62);
 	}
 
 	.footer-col {
@@ -179,11 +179,11 @@ const socials = Object.entries(SITE.social)
 		font-weight: 500;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
-		color: rgba(255, 240, 238, 0.5);
+		color: rgba(226, 240, 245, 0.5);
 		margin: 0 0 0.3rem;
 	}
 	.site-footer a {
-		color: rgba(255, 240, 238, 0.78);
+		color: rgba(226, 240, 245, 0.78);
 		text-decoration: none;
 		font-size: 0.98rem;
 		width: fit-content;
@@ -213,7 +213,7 @@ const socials = Object.entries(SITE.social)
 		margin: 0;
 		font-family: var(--font-mono);
 		font-size: var(--text-xs);
-		color: rgba(255, 240, 238, 0.55);
+		color: rgba(226, 240, 245, 0.55);
 	}
 
 	@media (max-width: 760px) {
@@ -277,8 +277,8 @@ const socials = Object.entries(SITE.social)
 			for (let x = from; x <= to; x += 2) { const y = yAt(x, wave); first ? (ctx.moveTo(x, y), first = false) : ctx.lineTo(x, y); }
 		}
 		// A bright head with a fading trail behind it (not persistent). Two passes so the one
-		// trace reads on any background: a dark-crimson underlay (source-over → visible on the
-		// white sub-page sections) under an additive bright-coral glow (visible on the dark
+		// trace reads on any background: a dark-navy underlay (source-over → visible on the
+		// white sub-page sections) under an additive bright-cyan glow (visible on the dark
 		// footer). Both fade from transparent at the tail to full at the head.
 		function drawTrace(head: number) {
 			const to = Math.min(w, head);
@@ -288,30 +288,30 @@ const socials = Object.entries(SITE.social)
 			ctx.globalCompositeOperation = 'source-over';
 			tracePath(from, to);
 			const gd = ctx.createLinearGradient(from, 0, to, 0);
-			gd.addColorStop(0, 'rgba(132, 8, 12, 0)');
-			gd.addColorStop(1, 'rgba(132, 8, 12, 0.62)');
+			gd.addColorStop(0, 'rgba(10, 44, 84, 0)');
+			gd.addColorStop(1, 'rgba(10, 44, 84, 0.62)');
 			ctx.strokeStyle = gd; ctx.lineWidth = 2.4; ctx.stroke();
 			ctx.save();
 			ctx.globalCompositeOperation = 'lighter';
 			tracePath(from, to);
 			const gg = ctx.createLinearGradient(from, 0, to, 0);
-			gg.addColorStop(0, 'rgba(255, 96, 86, 0)');
-			gg.addColorStop(0.7, 'rgba(255, 110, 96, 0.5)');
-			gg.addColorStop(1, 'rgba(255, 140, 122, 0.95)');
+			gg.addColorStop(0, 'rgba(58, 215, 207, 0)');
+			gg.addColorStop(0.7, 'rgba(70, 222, 212, 0.5)');
+			gg.addColorStop(1, 'rgba(125, 240, 231, 0.95)');
 			ctx.strokeStyle = gg; ctx.lineWidth = 1.6;
-			ctx.shadowColor = 'rgba(255, 90, 82, 0.9)'; ctx.shadowBlur = 7;
+			ctx.shadowColor = 'rgba(58, 215, 207, 0.9)'; ctx.shadowBlur = 7;
 			ctx.stroke();
 			ctx.restore();
 			// Leading-edge cursor: dark ring (light bg) + bright core (dark bg).
 			if (head >= 0 && head <= w) {
 				const hy = yAt(head, wave);
 				ctx.globalCompositeOperation = 'source-over';
-				ctx.fillStyle = 'rgba(132, 8, 12, 0.9)';
+				ctx.fillStyle = 'rgba(10, 44, 84, 0.9)';
 				ctx.beginPath(); ctx.arc(head, hy, 3.4, 0, 6.283); ctx.fill();
 				ctx.save();
 				ctx.globalCompositeOperation = 'lighter';
-				ctx.shadowColor = 'rgba(255, 90, 82, 0.95)'; ctx.shadowBlur = 14;
-				ctx.fillStyle = 'rgba(255, 244, 238, 0.98)';
+				ctx.shadowColor = 'rgba(58, 215, 207, 0.95)'; ctx.shadowBlur = 14;
+				ctx.fillStyle = 'rgba(232, 255, 252, 0.98)';
 				ctx.beginPath(); ctx.arc(head, hy, 2.4, 0, 6.283); ctx.fill();
 				ctx.restore();
 			}
@@ -338,12 +338,12 @@ const socials = Object.entries(SITE.social)
 			ctx.lineCap = 'round'; ctx.lineJoin = 'round';
 			ctx.globalCompositeOperation = 'source-over';
 			tracePath(0, w);
-			ctx.strokeStyle = 'rgba(132, 8, 12, 0.6)'; ctx.lineWidth = 2.4; ctx.stroke();
+			ctx.strokeStyle = 'rgba(10, 44, 84, 0.6)'; ctx.lineWidth = 2.4; ctx.stroke();
 			ctx.save();
 			ctx.globalCompositeOperation = 'lighter';
 			tracePath(0, w);
-			ctx.strokeStyle = 'rgba(255, 120, 104, 0.6)'; ctx.lineWidth = 1.6;
-			ctx.shadowColor = 'rgba(255, 90, 82, 0.8)'; ctx.shadowBlur = 6;
+			ctx.strokeStyle = 'rgba(70, 222, 212, 0.6)'; ctx.lineWidth = 1.6;
+			ctx.shadowColor = 'rgba(58, 215, 207, 0.8)'; ctx.shadowBlur = 6;
 			ctx.stroke();
 			ctx.restore();
 		}
